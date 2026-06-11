@@ -1,32 +1,28 @@
-
 FROM php:8.2-alpine AS builder
 
 RUN apk add --no-cache \
-    bash \
-    curl \
     libpng-dev \
     libxml2-dev \
     zip \
+    libzip-dev \
     unzip \
     git \
-    postgresql-dev
+    bash
 
-RUN docker-php-ext-install pdo pdo_pgsql bcmath
+
+RUN docker-php-ext-install zip opcache
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-WORKDIR /var/www/html
+WORKDIR /var/www
 
 COPY composer.json composer.lock ./
 
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
 
-# Copiar el resto del código de la aplicación al contenedor
 COPY . .
 
-# Optimizar el autoloader de Composer con todo el código cargado
-RUN composer dump-autoload --optimize --no-dev
-
+RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 
 FROM php:8.2-alpine
 
@@ -34,10 +30,14 @@ RUN apk add --no-cache \
     nginx \
     supervisor \
     bash \
-    libpq \
-    postgresql-client
+    libzip
 
-RUN docker-php-ext-install pdo pdo_pgsql bcmath opcache
+COPY --from=builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
+COPY --from=builder /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
+
+WORKDIR /var/www
+
+COPY --from=builder /var/www /var/www
 
 RUN { \
     echo 'opcache.memory_consumption=128'; \
@@ -48,13 +48,14 @@ RUN { \
     echo 'opcache.enable_cli=1'; \
 } > /usr/local/etc/php/conf.d/opcache-recommended.ini
 
-WORKDIR /var/www/html
-
-COPY --from=builder /var/www /var/www
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
+
 COPY docker/nginx.conf /etc/nginx/nginx.conf
 COPY docker/supervisord.conf /etc/supervisord.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
-EXPOSE 80
-CMD ["/usr/bin/supervisorctl"]
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+EXPOSE 10000
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

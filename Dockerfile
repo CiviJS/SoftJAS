@@ -1,4 +1,4 @@
-FROM php:8.3-alpine AS builder
+FROM php:8.3-fpm-alpine AS builder
 
 RUN apk add --no-cache \
     libpng-dev \
@@ -23,7 +23,8 @@ COPY . .
 
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 
-FROM php:8.3-alpine
+# CAMBIO CLAVE: Usamos la imagen que sí contiene el servidor PHP-FPM listo
+FROM php:8.3-fpm-alpine
 
 RUN apk add --no-cache \
     nginx \

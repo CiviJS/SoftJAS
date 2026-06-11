@@ -9,7 +9,6 @@ RUN apk add --no-cache \
     git \
     bash
 
-
 RUN docker-php-ext-install zip opcache
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer

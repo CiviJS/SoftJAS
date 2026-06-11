@@ -9,7 +9,7 @@ RUN apk add --no-cache \
     git \
     bash
 
-RUN docker-php-ext-install zip opcache
+RUN docker-php-ext-install zip
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
@@ -39,6 +39,7 @@ WORKDIR /var/www
 COPY --from=builder /var/www /var/www
 
 RUN { \
+    echo 'opcache.enable=1'; \
     echo 'opcache.memory_consumption=128'; \
     echo 'opcache.interned_strings_buffer=8'; \
     echo 'opcache.max_accelerated_files=4000'; \

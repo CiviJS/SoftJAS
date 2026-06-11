@@ -50,11 +50,11 @@ RUN { \
 
 WORKDIR /var/www/html
 
-COPY --from=builder /var/www/html /var/www/html
-namiento local
+COPY --from=builder /var/www /var/www
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
-COPY ./docker/nginx.conf /etc/nginx/nginx.conf
-COPY ./docker/supervisor.conf /etc/supervisor/conf.d/supervisor.conf
+COPY docker/nginx.conf /etc/nginx/nginx.conf
+COPY docker/supervisord.conf /etc/supervisord.conf
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 EXPOSE 80
 CMD ["/usr/bin/supervisorctl"]

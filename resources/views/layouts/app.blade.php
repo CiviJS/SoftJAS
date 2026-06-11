@@ -64,7 +64,7 @@
                     </div>
                     <div>
                         <p class="text-sm font-semibold text-white">SoftJAS</p>
-                        <p class="text-xs text-slate-500 font-data mt-0.5">Software De Jefatura - Almacen - Suministros</p>
+                        <p class="text-xs text-slate-500 font-data mt-0.5">Jefatura - Almacen - Suministros</p>
                     </div>
                 </div>
             </div>

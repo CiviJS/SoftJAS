@@ -1,3 +1,47 @@
+# SoftJAS
+
+**SoftJAS** (Software de Jornada, Activos y Soporte) es una plataforma web para el consolidado operativo de plantas industriales. El sistema unifica el monitoreo de disponibilidad de maquinaria en tiempo real, el control logístico de inventarios (materia prima y producto terminado) mediante alertas críticas de reposición, y la trazabilidad exhaustiva de las intervenciones técnicas y hojas de vida de los equiposs
+
+---
+
+## Requisitos del Sistema
+
+Antes de iniciar la instalación, asegúrate de contar con el entorno configurado:
+
+* **PHP** >= 8.2
+* **Composer** (Gestor de dependencias de PHP)
+* **Node.js** >= 18.x & **NPM**
+* **Gestor de Base de Datos:** PostgreSQL (actualmente usando SQLITE PARA PRUEBAS..)
+
+---
+
+## Instalación y Configuración
+
+
+```bash
+# 1. Clonar el repositorio
+git clone [https://github.com/TU_USUARIO/SoftJAS.git](https://github.com/TU_USUARIO/SoftJAS.git)
+
+# 2. Acceder al directorio del proyecto
+cd SoftJAS
+
+# 3. Instalar las dependencias del Backend (Laravel)
+composer install
+
+# 4. Instalar las dependencias del Frontend (Tailwind CSS v4 / Vite)
+npm install
+
+# 5. Configurar las variables de entorno
+cp .env.example .env
+
+# 6. Generar la clave de la aplicación
+php artisan key:generate
+
+# 7. Ejecutar las migraciones y seeders de la base de datos
+php artisan migrate --seed
+
+
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

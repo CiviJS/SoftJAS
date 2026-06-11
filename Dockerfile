@@ -1,4 +1,4 @@
-FROM php:8.2-alpine AS builder
+FROM php:8.3-alpine AS builder
 
 RUN apk add --no-cache \
     libpng-dev \
@@ -23,7 +23,7 @@ COPY . .
 
 RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 
-FROM php:8.2-alpine
+FROM php:8.3-alpine
 
 RUN apk add --no-cache \
     nginx \

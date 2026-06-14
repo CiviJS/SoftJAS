@@ -16,7 +16,6 @@ php artisan view:cache
 
 php artisan migrate --force
 
-# ESTA LÍNEA NOS DIRÁ LA RUTA EXACTA EN EL LOG
 which php-fpm || echo "No se encontro de forma global"
 
 exec /usr/bin/supervisord -c /etc/supervisord.conf

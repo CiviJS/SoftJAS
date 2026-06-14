@@ -1,6 +1,5 @@
 FROM php:8.3-fpm-alpine AS builder
 
-# Agregamos postgresql-dev para que PHP pueda compilar el driver de pgsql
 RUN apk add --no-cache \
     libpng-dev \
     libxml2-dev \
@@ -11,7 +10,6 @@ RUN apk add --no-cache \
     bash \
     postgresql-dev
 
-# Instalamos las extensiones pdo y pdo_pgsql necesarias para la BD
 RUN docker-php-ext-install zip pdo pdo_pgsql
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer

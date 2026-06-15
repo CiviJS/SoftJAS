@@ -7,17 +7,12 @@ use Illuminate\Database\Eloquent\Collection;
 
 class ProductService
 {
-    /**
-     * Obtener todos los productos terminados ordenados por nombre.
-     */
     public function getAllProducts(): Collection
     {
         return Product::orderBy('name')->get();
     }
 
-    /**
-     * Registrar un nuevo producto terminado en el catálogo con stock inicial en cero.
-     */
+   
     public function createProduct(array $data): Product
     {
         return Product::create([

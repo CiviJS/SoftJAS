@@ -10,12 +10,14 @@ class InventoryMovement extends Model
 {
     use HasFactory;
 
+    protected $table = 'inventory_movements';
+
     protected $fillable = [
         'type',
         'raw_material_id',
         'product_id',
-        'quantity_kg',
-        'quantity_bultos',
+        'volumen_unitario',
+        'cantidad',
         'destination_or_source',
         'responsible_user',
         'notes',
@@ -23,19 +25,20 @@ class InventoryMovement extends Model
         'is_annuled',
     ];
 
-    /**
-     * Obtener la materia prima asociada al movimiento (si aplica).
-     */
+    protected $casts = [
+        'cantidad' => 'integer',
+        'volumen_unitario' => 'decimal:2',
+        'is_annuled' => 'boolean',
+        'movement_date' => 'date:Y-m-d',
+    ];
+
     public function rawMaterial(): BelongsTo
     {
         return $this->belongsTo(RawMaterial::class, 'raw_material_id');
     }
 
-    /**
-     * Obtener el producto terminado asociado al movimiento (si aplica).
-     */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(Product::class);
+        return $this->belongsTo(Product::class, 'product_id');
     }
 }

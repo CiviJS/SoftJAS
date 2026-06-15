@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             MachineSeeder::class,
             InventoryMovementSeeder::class,
+            TypeMaterialSeeder::class, // 1. Primero creamos los tipos (tabla independiente)
+            RawMaterialSeeder::class,
         ]);
     }
 }

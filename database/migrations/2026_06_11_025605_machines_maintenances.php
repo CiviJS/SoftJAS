@@ -11,7 +11,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // El nombre de la tabla pasa a ser machine_maintenances
         Schema::create('machine_maintenances', function (Blueprint $table) {
             $table->id();
             
@@ -21,7 +20,6 @@ return new class extends Migration
             $table->string('type')->nullable(); 
             $table->text('description'); 
             $table->string('responsible')->nullable();
-            
             $table->timestamps();
         });
     }

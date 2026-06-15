@@ -4,51 +4,52 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\RawMaterial;
+use App\Models\TypeMaterial; // Importamos el modelo de clasificaciones
 
 class RawMaterialSeeder extends Seeder
 {
     public function run(): void
     {
-        $materials = [
-            [
-                'name' => 'Lineal (LLDPE)',
-                'brand' => 'Esenttia',
-                'stock_kg' => 5000.00,
-                'stock_bultos' => 200, // Bultos de 25kg estándar
-                'min_alert_bultos' => 40,
-            ],
-            [
-                'name' => 'Alta Densidad (HDPE)',
-                'brand' => 'Sabic',
-                'stock_kg' => 2500.00,
-                'stock_bultos' => 100,
-                'min_alert_bultos' => 20,
-            ],
-            [
-                'name' => 'Metaloceno',
-                'brand' => 'Braskem',
-                'stock_kg' => 1250.00,
-                'stock_bultos' => 50,
-                'min_alert_bultos' => 15,
-            ],
-            [
-                'name' => 'Pigmento Verde',
-                'brand' => 'Julian',
-                'stock_kg' => 125.00,
-                'stock_bultos' => 5,
-                'min_alert_bultos' => 2,
-            ],
-            [
-                'name' => 'Pigmento Azul',
-                'brand' => 'Julian',
-                'stock_kg' => 75.00,
-                'stock_bultos' => 3,
-                'min_alert_bultos' => 2,
-            ],
-        ];
+        // 1. Asegurar o crear las clasificaciones dinámicas base en la planta
+      $resina = TypeMaterial::firstOrCreate(['name' => 'Resinas de Extrusión'], ['slug' => 'resinas-de-extrusion']);
+        $lubricante = TypeMaterial::firstOrCreate(['name' => 'Lubricantes y Químicos'], ['slug' => 'lubricantes-y-quimicos']);
+        $consumible = TypeMaterial::firstOrCreate(['name' => 'Consumibles de Mantenimiento'], ['slug' => 'consumibles-de-mantenimiento']);
+        // 2. Insertar los materiales asignando la FK correspondiente
+        
+        // Polietileno de Alta Densidad (Materia Prima Core)
+        RawMaterial::create([
+            'type_material_id' => $resina->id,
+            'name' => 'Polietileno de Alta Densidad (HDPE)',
+            'brand' => 'Esenttia',
+            'volumen_unitario' => 25.00,
+            'unit_type' => 'kg',
+            'unidades' => 0,          // Arranca en cero, se alimenta del Kardex
+            'stock_total' => 0.00,
+            'min_alert_unidades' => 40, // Alerta si quedan menos de 40 bultos (1 tonelada)
+        ]);
 
-        foreach ($materials as $material) {
-            RawMaterial::create($material);
-        }
+        // Insumo Líquido de Mantenimiento (Canecas de 20 Litros)
+        RawMaterial::create([
+            'type_material_id' => $lubricante->id,
+            'name' => 'Aceite Hidráulico ISO 68',
+            'brand' => 'Mobil',
+            'volumen_unitario' => 20.00,
+            'unit_type' => 'l',
+            'unidades' => 0,          // Arranca en cero, se alimenta del Kardex
+            'stock_total' => 0.00,
+            'min_alert_unidades' => 3,  // Alerta si quedan 3 canecas o menos
+        ]);
+
+        // Consumible Químico en Mililitros (Latas / Envases de 500 ml)
+        RawMaterial::create([
+            'type_material_id' => $consumible->id,
+            'name' => 'Aditivo Limpiador Líquido',
+            'brand' => 'CRC',
+            'volumen_unitario' => 500.00,
+            'unit_type' => 'ml',      // Tu servicio lo convertirá a litros (0.5L) al ingresar
+            'unidades' => 0,          // Corregido a cero para seguir tu regla del Kardex
+            'stock_total' => 0.00,
+            'min_alert_unidades' => 5,  // Alerta si quedan menos de 5 latas
+        ]);
     }
 }

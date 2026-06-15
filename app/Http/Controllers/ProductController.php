@@ -17,31 +17,23 @@ class ProductController extends Controller
         $this->productService = $productService;
     }
 
-    /**
-     * Mostrar el catálogo y stock actual de productos terminados.
-     */
+   
     public function index(): View
     {
         $products = $this->productService->getAllProducts();
         return view('products.index', compact('products'));
     }
 
-    /**
-     * Mostrar formulario de registro de producto.
-     */
     public function create(): View
     {
         return view('products.create');
     }
 
-    /**
-     * Guardar la nueva referencia de producto.
-     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'specification' => 'required|string|max:255', // Ej: "90x120 Calibre 1.5"
+            'specification' => 'required|string|max:255', 
             'notes' => 'nullable|string',
         ]);
 

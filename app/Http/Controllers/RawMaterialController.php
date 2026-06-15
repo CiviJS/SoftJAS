@@ -4,57 +4,59 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Services\RawMaterialService;
+use App\Services\TypeMaterialService;
+use App\Models\RawMaterial; 
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class RawMaterialController extends Controller
 {
-    // Propiedad para almacenar la instancia del servicio
     protected $rawMaterialService;
+    protected $typeMaterialService; 
 
-    /**
-     * Inyección de dependencia en el constructor de Laravel.
-     */
-    public function __construct(RawMaterialService $rawMaterialService)
-    {
+
+    public function __construct(
+        RawMaterialService $rawMaterialService,
+        TypeMaterialService $typeMaterialService 
+    ) {
         $this->rawMaterialService = $rawMaterialService;
+        $this->typeMaterialService = $typeMaterialService;
     }
 
-    /**
-     * Ver Stock: Listado general de materias primas.
-     */
+
     public function index(): View
     {
+        // Nota técnica: Asegúrate de que en tu RawMaterialService se use ->with('typeMaterial')
+        // para prevenir consultas N+1 al renderizar el nombre de la clasificación.
         $materials = $this->rawMaterialService->getAllMaterials();
-        
+
         return view('raw_materials.index', compact('materials'));
     }
 
 
-    public function create()
+    public function create(): View
     {
-        return view('raw_materials.create'); 
+        // Traemos las clasificaciones dinámicas para llenar el <select> de la vista
+        $typeMaterials = $this->typeMaterialService->getAllTypes();
+
+        return view('raw_materials.create', compact('typeMaterials'));
     }
 
 
     public function createEntry(): View
     {
         $materials = $this->rawMaterialService->getAllMaterials();
-        
+
         return view('raw_materials.create_entry', compact('materials'));
     }
 
-    /**
-     * Procesar el formulario de ingreso e incrementar inventario.
-     */
 
     public function storeEntry(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'raw_material_id' => 'required|exists:raw_materials,id',
-            'quantity_bultos' => 'required|integer|min:1',
-            'quantity_kg' => 'required|numeric|min:0.01',
+            'unidades' => 'required|integer|min:1',
             'destination_or_source' => 'required|string|max:255',
             'movement_date' => 'required|date',
             'notes' => 'nullable|string',
@@ -66,40 +68,45 @@ class RawMaterialController extends Controller
             ->with('success', 'El ingreso de materia prima se procesó e incrementó el stock correctamente.');
     }
 
-    public function store(Request $request)
+
+    public function store(Request $request): RedirectResponse
     {
-        // Validamos que los datos sean correctos
         $validated = $request->validate([
+            'type_material_id' => 'required|exists:type_materials,id', // <-- NUEVO: Validación de la FK
             'name' => 'required|string|max:255',
             'brand' => 'nullable|string|max:255',
-            'min_alert_bultos' => 'required|integer|min:0',
+            'volumen_unitario' => 'required|numeric|min:0.01',
+            'unit_type' => 'required|string|in:ml,l,kg',
+            'min_alert_unidades' => 'required|integer|min:0',
         ]);
 
         $this->rawMaterialService->createMaterial($validated);
-        // Redireccionamos al index con un mensaje de éxito
+
         return redirect()->route('raw-materials.index')
-            ->with('success', '¡Nueva materia prima registrada en el catálogo correctamente!');
+            ->with('success', '¡Nuevo material registrado en el catálogo correctamente!');
     }
 
-    /**
-     * Mostrar formulario de edición de datos básicos.
-     */
+ 
     public function edit(int $id): View
     {
         $material = $this->rawMaterialService->findMaterial($id);
         
-        return view('raw_materials.edit', compact('material'));
+        // También pasamos las clasificaciones por si se requiere cambiar de tipo (ej: de Insumo a Madera)
+        $typeMaterials = $this->typeMaterialService->getAllTypes();
+
+        return view('raw_materials.edit', compact('material', 'typeMaterials'));
     }
 
-    /**
-     * Procesar la actualización (Edición).
-     */
+   
     public function update(Request $request, int $id): RedirectResponse
     {
         $validated = $request->validate([
+            'type_material_id' => 'required|exists:type_materials,id', // <-- NUEVO: Validación de la FK
             'name' => 'required|string|max:255',
             'brand' => 'nullable|string|max:255',
-            'min_alert_bultos' => 'required|integer|min:0',
+            'volumen_unitario' => 'required|numeric|min:0.01',
+            'unit_type' => 'required|string|in:ml,l,kg',
+            'min_alert_unidades' => 'required|integer|min:0',
         ]);
 
         $this->rawMaterialService->updateMaterial($id, $validated);
@@ -107,12 +114,13 @@ class RawMaterialController extends Controller
         return redirect()->route('raw-materials.index')
             ->with('success', 'La materia prima se actualizó correctamente.');
     }
-    public function destroy(string $id)
+
+ 
+    public function destroy(string $id): RedirectResponse
     {
-        //ojo esto no mas es SOFTDELETE en el modelo, no borra físicamente el registro de la base de datos, tener en cuenta al momento de escalar la app
+        // Mantenemos el SoftDelete usando Eloquent directo como lo tenías estructurado
         $material = RawMaterial::findOrFail($id);
-        
-        $material->delete(); 
+        $material->delete();
 
         return redirect()->route('raw-materials.index')
             ->with('success', 'El material ha sido desactivado del catálogo correctamente.');

@@ -38,7 +38,7 @@
                         </h3>
                     </div>
 
-                    {{-- Badge de estado --}}
+                    {{-- Badge de estado operativo --}}
                     @if($machine->status === 'activa')
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 flex-shrink-0">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -57,7 +57,7 @@
                     @endif
                 </div>
 
-                {{-- Especificaciones técnicas --}}
+                {{-- Especificaciones técnicas y Semáforo de Control --}}
                 <div class="bg-slate-50 rounded-xl border border-slate-100 px-4 py-3 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs text-slate-500">Diámetro de Husillo</span>
@@ -65,12 +65,38 @@
                             {{ $machine->screw_diameter_mm ? $machine->screw_diameter_mm . ' mm' : '—' }}
                         </span>
                     </div>
+                    
                     <div class="w-full h-px bg-slate-200/70"></div>
+                    
                     <div class="flex items-center justify-between">
                         <span class="text-xs text-slate-500">Relación L/D</span>
                         <span class="text-xs font-semibold font-data text-slate-800">
                             {{ $machine->screw_ratio ?? '—' }}
                         </span>
+                    </div>
+
+                    {{-- NUEVA SECCIÓN: Alerta de mantenimiento integrada por tarjeta --}}
+                    <div class="w-full h-px bg-slate-200/70"></div>
+                    
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-500">Próximo Soporte</span>
+                        @if($machine->maintenance_status === 'vencido')
+                            <span class="text-xs font-bold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded-md font-data animate-pulse">
+                                @if($machine->days_until_next_maintenance !== null)
+                                    Vencido ({{ abs($machine->days_until_next_maintenance) }}d)
+                                @else
+                                    Revisión Inicial
+                                @endif
+                            </span>
+                        @elseif($machine->maintenance_status === 'proximo')
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md font-data">
+                                En {{ $machine->days_until_next_maintenance }} días
+                            </span>
+                        @else
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md font-data">
+                                Al día ({{ $machine->days_until_next_maintenance }}d)
+                            </span>
+                        @endif
                     </div>
                 </div>
 

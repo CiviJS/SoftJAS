@@ -9,72 +9,85 @@ use Illuminate\Database\Eloquent\Collection;
 
 class RawMaterialService
 {
-    /**
-     * Obtener todas las materias primas para el listado de stock.
-     */
     public function getAllMaterials(): Collection
     {
-        return RawMaterial::orderBy('name')->get();
+        // Cargamos la relación de clasificación ansiosamente (Eager Loading) para optimizar consultas en las tablas
+        return RawMaterial::with('typeMaterial')->orderBy('name')->get();
     }
 
-    /**
-     * Buscar una materia prima específica por ID.
-     */
     public function findMaterial(int $id): RawMaterial
     {
         return RawMaterial::findOrFail($id);
     }
 
-    /**
-     * Registrar la entrada de nueva materia prima a bodega (Incrementar Stock).
-     */
     public function createMaterial(array $data): bool
     {
-        
-    RawMaterial::create([
+        // El operador define la presentación; el stock inicial arranca en cero
+        RawMaterial::create([
+            'type_material_id' => $data['type_material_id'], 
             'name' => $data['name'],
-            'brand' => $data['brand'],
-            'stock_kg' => 0,
-            'stock_bultos' => 0,
-            'min_alert_bultos' => $data['min_alert_bultos'],
+            'brand' => $data['brand'] ?? null,
+            'volumen_unitario' => $data['volumen_unitario'],
+            'unit_type' => $data['unit_type'],
+            'unidades' => 0,
+            'stock_total' => 0.00,
+            'min_alert_unidades' => $data['min_alert_unidades'] ?? 10,
         ]);
-    return true;
+
+        return true;
     }
+
     public function registerEntry(array $data): InventoryMovement
     {
-        // Operación atómica: O se hace completa o se revierte todo en Postgres
         return DB::transaction(function () use ($data) {
             $material = RawMaterial::findOrFail($data['raw_material_id']);
 
-            // 1. Incrementar el stock acumulado de la materia prima
-            $material->increment('stock_kg', $data['quantity_kg']);
-            $material->increment('stock_bultos', $data['quantity_bultos']);
+            $nuevasUnidades = $data['unidades'];
+            $volumenIndividual = $material->volumen_unitario;
+            $tipoUnidad = $material->unit_type;
 
-            // 2. Crear el registro histórico del movimiento
+            if ($tipoUnidad === 'ml') {
+                $contenidoNetoEntrada = ($nuevasUnidades * $volumenIndividual) / 1000;
+                // Estandarizamos el almacenamiento interno a litros (l) para evitar inconsistencias métricas
+                $material->unit_type = 'l'; 
+            } else {
+                $contenidoNetoEntrada = $nuevasUnidades * $volumenIndividual;
+            }
+
+            // 1. Incrementos atómicos directos (Sin duplicación por save() fantasma)
+            $material->increment('unidades', $nuevasUnidades);
+            $material->increment('stock_total', $contenidoNetoEntrada);
+
+            // 2. Persistir el cambio de unidad a 'l' únicamente si mutó de 'ml'
+            if ($tipoUnidad === 'ml') {
+                $material->save();
+            }
+
             return InventoryMovement::create([
-                'type' => 'entrada_mp', // enum de tu migración
+                'type' => 'entrada_mp',
                 'raw_material_id' => $material->id,
                 'product_id' => null,
-                'quantity_kg' => $data['quantity_kg'],
-                'quantity_bultos' => $data['quantity_bultos'],
+                'quantity_kg' => $tipoUnidad === 'kg' ? $contenidoNetoEntrada : null,
+                'quantity_bultos' => $nuevasUnidades, // Mapea las unidades/bultos físicos que entraron
                 'destination_or_source' => $data['destination_or_source'],
-                'responsible_user' => 'Operario Almacén', // O el usuario que definas
+                'responsible_user' => 'Operario Almacén',
                 'notes' => $data['notes'] ?? null,
-                'movement_date' => $data['movement_date'],
+                'movement_date' => $data['movement_date'] ?? now()->format('Y-m-d'),
             ]);
         });
     }
 
-    /**
-     * Actualizar los parámetros básicos de configuración (Edición).
-     */
     public function updateMaterial(int $id, array $data): bool
     {
         $material = RawMaterial::findOrFail($id);
+
         return $material->update([
+            'type_material_id' => $data['type_material_id'], // Permitir la reclasificación del insumo
             'name' => $data['name'],
             'brand' => $data['brand'] ?? null,
-            'min_alert_bultos' => $data['min_alert_bultos'],
+            'volumen_unitario' => $data['volumen_unitario'],
+            'unit_type' => $data['unit_type'],
+            'min_alert_unidades' => $data['min_alert_unidades'],
         ]);
     }
 }

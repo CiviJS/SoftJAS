@@ -85,7 +85,20 @@
                 </div>
                 @error('screw_diameter_mm')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
-
+            
+            <div>
+                <label for="screw_diameter_mm" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Frecuencia de mantenimiento (dias)
+                </label>
+                <div class="relative">
+                    <input type="number" name="maintenance_frequency_days" id="screw_diameter_mm"
+                           step="0.01" min="0.01" value="{{ old('maintenance_frequency_days') }}"
+                           placeholder="180 = 6 meses"
+                           class="w-full px-3.5 py-2.5 pr-12 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('maintenance_frequency_days') border-red-300 @enderror">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">mm</span>
+                </div>
+                @error('maintenance_frequency_days')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
             <div>
                 <label for="screw_ratio" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                     Relación L/D

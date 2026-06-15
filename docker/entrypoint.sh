@@ -4,10 +4,12 @@ set -e
 PORT_NUMBER=${PORT:-10000}
 sed -i "s/PORT/$PORT_NUMBER/g" /etc/nginx/nginx.conf
 
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+## esto debe REMOVERSE en produccion pq sino , si se actualiza el repo -> chao base de datos
 php artisan migrate --seed --force
 
 which php-fpm || echo "No se encontro de forma global"

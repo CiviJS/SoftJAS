@@ -6,12 +6,9 @@ use App\Models\MachineMaintenance;
 use App\Models\Machine;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-
+use App\Events\OilWasChanged;
 class MaintenanceService
 {
-    /**
-     * Obtener el historial de mantenimientos con la máquina asociada cargada en memoria.
-     */
     public function getHistory(): Collection
     {
         return MachineMaintenance::with('machine')
@@ -20,14 +17,11 @@ class MaintenanceService
             ->get();
     }
 
-    /**
-     * Registrar un mantenimiento de forma atómica.
-     */
-   public function createMaintenance(array $data): MachineMaintenance
+    public function createMaintenance(array $data): MachineMaintenance
     {
         // Usamos una transacción de base de datos para asegurar que si algo falla, no se guarde nada.
         return DB::transaction(function () use ($data) {
-            
+
             // 1. Se crea el registro del mantenimiento en su propia tabla
             $maintenance = MachineMaintenance::create([
                 'machine_id' => $data['machine_id'],
@@ -48,7 +42,11 @@ class MaintenanceService
                     'status' => 'activa'
                 ]);
             }
-            
+            // 3. mejor usar event listener que el patron observer xd... 
+
+            if ($data['cambio_de_aceite'] ?? false) {
+                event(new OilWasChanged($maintenance));
+            }
 
             return $maintenance;
         });

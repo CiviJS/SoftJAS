@@ -7,20 +7,37 @@ use Illuminate\Database\Eloquent\Collection;
 
 class MachineService
 {
-    /**
-     * Obtener todas las máquinas ordenadas por nombre.
-     */
-    public function getAllMachines(): Collection
+    protected $model;
+
+    public function __construct(Machine $model)
     {
-        return Machine::orderBy('name')->get();
+        $this->model = $model;
     }
 
-    /**
-     * Registrar una nueva máquina usando tus campos técnicos.
-     */
+    public function getAllMachines(): Collection
+    {
+        return $this->model->orderBy('name')->get();
+    }
+
+    public function getMachineById(int $id): Machine
+    {
+        return $this->model->findOrFail($id);
+    }
+
+    public function getAllMachinesWithMaintenainces(): Collection
+    {
+        return $this->model->with('mantenainces')->orderBy('name')->get();
+    }
+
+    public function getMachineByIdWithMaintenances(int $id): Machine
+    {
+        return $this->model->with('maintenances')->findOrFail($id); // Corregido aquí también
+    }
+
+
     public function createMachine(array $data): Machine
     {
-        return Machine::create([
+        return $this->model->create([
             'name' => $data['name'],
             'model' => $data['model'] ?? null,
             'screw_diameter_mm' => $data['screw_diameter_mm'] ?? null,
@@ -34,8 +51,8 @@ class MachineService
      */
     public function updateStatus(int $id, string $newStatus): Machine
     {
-        $machine = Machine::findOrFail($id);
-        
+        $machine = $this->model->findOrFail($id);
+
         $validStatuses = ['activa', 'mantenimiento', 'inactiva'];
         if (!in_array($newStatus, $validStatuses)) {
             throw new \Exception("Estado operativo no válido.");
@@ -49,8 +66,8 @@ class MachineService
      */
     public function updateMachine(int $id, array $data): Machine
     {
-        $machine = Machine::findOrFail($id);
-        
+        $machine = $this->model->findOrFail($id);
+
         $machine->update([
             'name' => $data['name'],
             'model' => $data['model'] ?? null,
@@ -65,17 +82,23 @@ class MachineService
     /**
      * Eliminar una máquina de la base de datos.
      */
-   public function deleteMachine(int $id): void
+    public function deleteMachine(int $id): void
     {
-        $machine = Machine::findOrFail($id);
-        $machine->delete(); 
+        $machine = $this->model->findOrFail($id);
+        $machine->delete();
     }
-    
+
 
     //esto es para eliminar Sin SoftDelete, elimina fisicamente de la bd, puedes escalarlo o usarlo bajo tu riesgo
     public function forceDeleteMachine(int $id): void
     {
-        $machine = Machine::findOrFail($id);
-        $machine->forceDelete(); // Borrado físico real en PostgreSQL
+        $machine = $this->model->findOrFail($id);
+        $machine->forceDelete(); 
+    }
+
+    public function findMachine(int $id): Machine
+    {
+        $Machine = $this->model->findOrFail($id);
+        return $Machine;
     }
 }

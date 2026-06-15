@@ -16,9 +16,8 @@ class Product extends Model
         'stock_bultos',
     ];
 
-    /**
-     * Obtener el historial de movimientos de este producto terminado.
-     */
+    //Obtener el historial de movimientos de este producto terminado.
+   
     public function movements(): HasMany
     {
         return $this->hasMany(InventoryMovement::class);

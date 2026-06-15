@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Services\MaintenanceService;
-use App\Models\Machine;
+use App\Services\MachineService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -12,9 +12,11 @@ use Illuminate\View\View;
 class MachineMaintenanceController extends Controller
 {
     protected $maintenanceService;
-
-    public function __construct(MaintenanceService $maintenanceService)
+    protected $machineService;
+    public function __construct(MaintenanceService $maintenanceService, MachineService $machineService )
     {
+        $this->machineService = $machineService;
+
         $this->maintenanceService = $maintenanceService;
     }
 
@@ -27,7 +29,7 @@ class MachineMaintenanceController extends Controller
     public function create(): View
     {
         // Solo traer máquinas que no estén borradas lógicamente para el formulario
-        $machines = Machine::whereIn('status', ['mantenimiento', 'inactiva'])->orderBy('name')->get();
+        $machines = $this->machineService->getAllMachines();
         return view('maintenances.create', compact('machines'));
     }
 
@@ -37,6 +39,7 @@ class MachineMaintenanceController extends Controller
             'machine_id' => 'required|exists:machines,id',
             'maintenance_date' => 'required|date',
             'type' => 'required|in:Preventivo,Correctivo,Calibracion,Otro',
+            'cambio_de_aceite' => 'required|boolean',
             'description' => 'required|string|min:10',
             'responsible' => 'nullable|string|max:255',
         ]);

@@ -15,31 +15,45 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        // 1. Métricas de Materia Prima (Totales físicos)
+        // 1. Métricas de Materia Prima (Totales Físicos Universales)
+        // stock_total almacena el neto (kg, l, ml) y unidades almacena los envases físicos (bultos, canecas)
         $mpStats = RawMaterial::select(
-            DB::raw('SUM(stock_kg) as total_kg'),
-            DB::raw('SUM(stock_bultos) as total_bultos')
+            DB::raw('SUM(stock_total) as total_neto'),
+            DB::raw('SUM(unidades) as total_unidades')
         )->first();
 
-        // 2. Alertas de Stock Crítico (Materias primas por debajo del mínimo configurado)
-        $criticalMaterials = RawMaterial::whereRaw('stock_bultos <= min_alert_bultos')
-            ->orderBy('stock_bultos', 'asc')
+        // 2. Alertas de Stock Crítico
+        // Compara las existencias en envases contra el umbral configurado en la ficha técnica
+        $criticalMaterials = RawMaterial::whereRaw('unidades <= min_alert_unidades')
+            ->orderBy('unidades', 'asc')
             ->get();
 
         // 3. Métricas de Productos Terminados en Bodega
         $totalPtBultos = Product::sum('stock_bultos');
 
         // 4. Estado de la Maquinaria y Porcentaje de Disponibilidad
-        $totalMachines = Machine::count();
-        $activeMachines = Machine::where('status', 'activa')->count();
-        $maintenanceMachines = Machine::where('status', 'mantenimiento')->count();
-        $inactiveMachines = Machine::where('status', 'inactiva')->count();
+        $machines = Machine::get(); // Traemos las máquinas para segmentar con lógica PHP
+        
+        $totalMachines = $machines->count();
+        $activeMachines = $machines->where('status', 'activa')->count();
+        $maintenanceMachines = $machines->where('status', 'mantenimiento')->count();
+        $inactiveMachines = $machines->where('status', 'inactiva')->count();
         
         $plantAvailability = $totalMachines > 0 
             ? round(($activeMachines / $totalMachines) * 100, 1) 
             : 0;
 
-        // 5. Actividad de Movimientos de los Últimos 7 Días (Flujo de carga)
+        // --- Semáforo inteligente para el Dashboard ---
+        // Filtramos sobre la colección en memoria usando los Accessors (Callbacks)
+        $maquinasVencidas = $machines->where('status', 'activa')->filter(function ($machine) {
+            return $machine->maintenance_status === 'vencido';
+        });
+
+        $maquinasProximas = $machines->where('status', 'activa')->filter(function ($machine) {
+            return $machine->maintenance_status === 'proximo';
+        });
+
+        // 5. Actividad de Movimientos de los Últimos 7 Días
         $recentMovementsCount = InventoryMovement::where('movement_date', '>=', Carbon::now()->subDays(7))
             ->where('is_annuled', false)
             ->count();
@@ -61,7 +75,9 @@ class DashboardController extends Controller
             'inactiveMachines',
             'plantAvailability',
             'recentMovementsCount',
-            'recentMaintenances'
+            'recentMaintenances',
+            'maquinasVencidas', 
+            'maquinasProximas'  
         ));
     }
 }

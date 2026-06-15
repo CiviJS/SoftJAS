@@ -19,9 +19,7 @@ class InventoryMovementController extends Controller
         $this->movementService = $movementService;
     }
 
-    /**
-     * Muestra la tabla del historial de movimientos.
-     */
+   
     public function index(): View
     {
         $movements = $this->movementService->getHistory();
@@ -29,9 +27,7 @@ class InventoryMovementController extends Controller
         return view('inventory_movements.index', compact('movements'));
     }
 
-    /**
-     * Muestra el formulario dinámico para crear un nuevo movimiento.
-     */
+   
     public function create(): View
     {
         $materials = RawMaterial::orderBy('name')->get();
@@ -40,9 +36,7 @@ class InventoryMovementController extends Controller
         return view('inventory_movements.create', compact('materials', 'products'));
     }
 
-    /**
-     * Procesa la petición POST del formulario y aplica la lógica del servicio.
-     */
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([

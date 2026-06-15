@@ -36,12 +36,33 @@ class MachineController extends Controller
             'screw_diameter_mm' => 'nullable|numeric|min:0.01',
             'screw_ratio' => 'nullable|string|max:255',
             'status' => 'required|in:activa,mantenimiento,inactiva',
+            'maintenance_frequency_days' => 'required|integer|min:1',
         ]);
 
         try {
             $this->machineService->createMachine($validated);
             return redirect()->route('machines.index')
                 ->with('success', 'Máquina registrada en el sistema de planta.');
+        } catch (\Exception $e) {
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    public function update(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'model' => 'nullable|string|max:255',
+            'screw_diameter_mm' => 'nullable|numeric|min:0.01',
+            'screw_ratio' => 'nullable|string|max:255',
+            'status' => 'required|in:activa,mantenimiento,inactiva',
+            'maintenance_frequency_days' => 'required|integer|min:1',
+        ]);
+
+        try {
+            $this->machineService->updateMachine($id, $validated);
+            return redirect()->route('machines.index')
+                ->with('success', 'Especificaciones de la máquina actualizadas correctamente.');
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
@@ -59,44 +80,29 @@ class MachineController extends Controller
             return redirect()->route('machines.index')->withErrors(['error' => $e->getMessage()]);
         }
     }
-    /**
-     * Actualizar los datos técnicos de una máquina existente.
-     */
-   /**
-     * Mostrar el formulario de edición con los datos actuales.
-     */
-    public function edit(int $id): \Illuminate\View\View
-    {
-        $machine = \App\Models\Machine::findOrFail($id);
-        return view('machines.edit', compact('machine'));
-    }
 
     /**
-     * Procesar la actualización de la máquina.
+     * Mostrar el formulario de edición con los datos actuales y su hoja de vida paginada.
      */
-    public function update(Request $request, int $id): \Illuminate\Http\RedirectResponse
+    public function edit(int $id): View
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'model' => 'nullable|string|max:255',
-            'screw_diameter_mm' => 'nullable|numeric|min:0.01',
-            'screw_ratio' => 'nullable|string|max:255',
-            'status' => 'required|in:activa,mantenimiento,inactiva',
-        ]);
+        // 1. Recuperamos la máquina base de manera independiente por medio del servicio
+        $machine = $this->machineService->getMachineById($id);
 
-        try {
-            $this->machineService->updateMachine($id, $validated);
-            return redirect()->route('machines.index')
-                ->with('success', 'Especificaciones de la máquina actualizadas correctamente.');
-        } catch (\Exception $e) {
-            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
-        }
+        // 2. Obtenemos los mantenimientos paginados llamando al Query Builder de la relación
+        // Esto asume que tu servicio puede retornar la query o que la manejas directo desde el modelo aquí
+        $maintenances = $machine->maintenances()
+            ->orderBy('maintenance_date', 'desc')
+            ->paginate(5);
+
+        // Ahora ambas variables existen y están listas para la vista 'machines.edit'
+        return view('machines.edit', compact('machine', 'maintenances'));
     }
 
     /**
      * Eliminar la máquina del sistema.
      */
-    public function destroy(int $id): \Illuminate\Http\RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
         try {
             $this->machineService->deleteMachine($id);
@@ -104,7 +110,7 @@ class MachineController extends Controller
                 ->with('success', 'La máquina fue eliminada permanentemente del sistema.');
         } catch (\Exception $e) {
             return redirect()->route('machines.index')
-                ->withErrors(['error' => 'No se pudo eliminar la máquina: ' . $e->getMessage()]);
+                ->with('errors', 'No se pudo eliminar la máquina: ' . $e->getMessage());
         }
     }
 }

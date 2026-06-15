@@ -7,7 +7,7 @@ use App\Http\Controllers\InventoryMovementController;
 use App\Http\Controllers\MachineController;
 use App\Http\Controllers\MachineMaintenanceController;
 use App\Http\Controllers\DashboardController;
-
+use App\Http\Controllers\TypeMaterialController;
 
 //DASHBOARD
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -53,6 +53,14 @@ Route::delete('machines/{id}', [MachineController::class, 'destroy'])->name('mac
 Route::get('maintenances', [MachineMaintenanceController::class, 'index'])->name('maintenances.index');
 Route::get('maintenances/create', [MachineMaintenanceController::class, 'create'])->name('maintenances.create');
 Route::post('maintenances', [MachineMaintenanceController::class, 'store'])->name('maintenances.store');
+
+//REGISTRO DE TIPOS DE MATERIALES
+
+Route::patch('type-materials/{id}/restore', [TypeMaterialController::class, 'restore'])->name('type-materials.restore');
+Route::delete('type-materials/{id}/force-delete', [TypeMaterialController::class, 'forceDelete'])->name('type-materials.force-delete');
+
+// Recurso CRUD estándar (index, create, store, edit, update, destroy)
+Route::resource('type-materials', TypeMaterialController::class)->except(['show']);
 
 
 //AMEN

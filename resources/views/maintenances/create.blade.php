@@ -75,19 +75,53 @@
 
             {{-- Tipo de Tarea --}}
             <div>
-                <label for="type" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                    Tipo de Tarea <span class="text-red-400 normal-case font-normal">*</span>
-                </label>
-                <select name="type" id="type" required onchange="updateLabelsAndPlaceholders()"
-                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('type') border-red-300 @enderror">
-                    <option value="">— Clasifique la tarea —</option>
-                    <option value="Preventivo" {{ old('type') === 'Preventivo' ? 'selected' : '' }}>Rutina Preventiva</option>
-                    <option value="Correctivo" {{ old('type') === 'Correctivo' ? 'selected' : '' }}>Reparación Correctiva</option>
-                    <option value="Calibracion" {{ old('type') === 'Calibracion' ? 'selected' : '' }}>Ajuste / Calibración</option>
-                    <option value="Otro" {{ old('type') === 'Otro' ? 'selected' : '' }}>Otro</option>
-                </select>
-                @error('type')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                    <label for="type" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Tipo de Tarea <span class="text-red-400 normal-case font-normal">*</span>
+                    </label>
+                    <select name="type" id="type" required onchange="updateLabelsAndPlaceholders()"
+                            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('type') border-red-300 @enderror">
+                        <option value="">— Clasifique la tarea —</option>
+                        <option value="Preventivo" {{ old('type') === 'Preventivo' ? 'selected' : '' }}>Rutina Preventiva</option>
+                        <option value="Correctivo" {{ old('type') === 'Correctivo' ? 'selected' : '' }}>Reparación Correctiva</option>
+                        <option value="Calibracion" {{ old('type') === 'Calibracion' ? 'selected' : '' }}>Ajuste / Calibración</option>
+                        <option value="Otro" {{ old('type') === 'Otro' ? 'selected' : '' }}>Otro</option>
+                    </select>
+                    @error('type')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
+                <label class="relative cursor-pointer">
+                    <label for="type" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                        Cambio de aceite <span class="text-red-400 normal-case font-normal">*</span>
+                    </label>
+                <div class="grid grid-cols-2 gap-3"> {{-- Cambiado a grid-cols-2 ya que son solo dos opciones --}}
+        {{-- Opción: SÍ se realizó cambio de aceite --}}
+            
+                    <input type="radio" name="cambio_de_aceite" value="1" class="peer sr-only"
+                        {{ old('cambio_de_aceite', '1') == '1' ? 'checked' : '' }}>
+                    <div class="flex flex-col items-center gap-2 p-4 rounded-xl border-2 border-slate-200
+                                peer-checked:border-emerald-400 peer-checked:bg-emerald-50
+                                hover:border-slate-300 transition-all cursor-pointer text-center">
+                        <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs font-semibold text-slate-700">Sí</span>
+                    </div>
+                </label>
+
+                {{-- Opción: NO se realizó cambio de aceite --}}
+                <label class="relative cursor-pointer">
+                    <input type="radio" name="cambio_de_aceite" value="0" class="peer sr-only"
+                        {{ old('cambio_de_aceite') == '0' ? 'checked' : '' }}>
+                    <div class="flex flex-col items-center gap-2 p-4 rounded-xl border-2 border-slate-200
+                                peer-checked:border-amber-400 peer-checked:bg-amber-50
+                                hover:border-slate-300 transition-all cursor-pointer text-center">
+                        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                        <span class="text-xs font-semibold text-slate-700">No</span>
+                    </div>
+                </label>
+            </div>
+
+{{-- El error se imprime abajo ocupando todo el ancho --}}
+@error('cambio_de_aceite')
+    <p class="mt-2 text-xs text-rose-500">{{ $message }}</p>
+@enderror
         </div>
     </div>
 

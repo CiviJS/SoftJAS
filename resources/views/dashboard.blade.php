@@ -231,43 +231,6 @@
     </div>
 
         {{-- Panel Derecho: Distribución de Carga de Máquinas --}}
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200/80 p-6 lg:col-span-2 flex flex-col justify-between">
-            <div>
-                <h2 class="text-xs font-bold text-slate-800 uppercase tracking-widest mb-4">Estado Operativo de Maquinaria</h2>
-                
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                    <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 transition hover:bg-emerald-50">
-                        <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wide">Activas</span>
-                        <p class="text-2xl font-black text-emerald-900 font-data mt-0.5">{{ $activeMachines }}</p>
-                        <span class="text-[11px] text-emerald-600 block mt-0.5">Produciendo en línea</span>
-                    </div>
-                    <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-100 transition hover:bg-amber-50">
-                        <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wide">En Soporte</span>
-                        <p class="text-2xl font-black text-amber-900 font-data mt-0.5">{{ $maintenanceMachines }}</p>
-                        <span class="text-[11px] text-amber-600 block mt-0.5">Técnicos interviniendo</span>
-                    </div>
-                    <div class="p-4 rounded-xl bg-red-50/60 border border-red-100 transition hover:bg-red-50">
-                        <span class="text-[10px] font-bold text-red-700 uppercase tracking-wide">Inactivas</span>
-                        <p class="text-2xl font-black text-red-900 font-data mt-0.5">{{ $inactiveMachines }}</p>
-                        <span class="text-[11px] text-red-600 block mt-0.5">Fuera de servicio</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-3">
-                <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Distribución de Carga</h3>
-                <div class="w-full bg-slate-100 rounded-full h-3.5 flex overflow-hidden shadow-inner border border-slate-200/50">
-                    <div class="bg-emerald-500 h-full transition-all duration-500" style="width: {{ $totalMachines > 0 ? ($activeMachines / $totalMachines) * 100 : 0 }}%" title="Activas"></div>
-                    <div class="bg-amber-400 h-full transition-all duration-500" style="width: {{ $totalMachines > 0 ? ($maintenanceMachines / $totalMachines) * 100 : 0 }}%" title="Mantenimiento"></div>
-                    <div class="bg-red-500 h-full transition-all duration-500" style="width: {{ $totalMachines > 0 ? ($inactiveMachines / $totalMachines) * 100 : 0 }}%" title="Inactivas"></div>
-                </div>
-                <div class="flex items-center space-x-4 text-[11px] text-slate-500 justify-end font-medium">
-                    <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span> Activas</span>
-                    <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span> Mantenimiento</span>
-                    <span class="flex items-center"><span class="w-2 h-2 rounded-full bg-red-500 mr-1.5"></span> Inactivas</span>
-                </div>
-            </div>
-        </div>
 
     </div>
 

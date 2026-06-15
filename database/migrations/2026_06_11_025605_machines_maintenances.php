@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             
             $table->foreignId('machine_id')->constrained('machines')->onDelete('restrict');
-            
             $table->date('maintenance_date');
             $table->string('type')->nullable(); 
             $table->text('description'); 

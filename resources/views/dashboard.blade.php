@@ -228,9 +228,7 @@
             </div>
         </div>
 
-    </div>
-
-        {{-- Panel Derecho: Distribución de Carga de Máquinas --}}
+    </div>discor
 
     </div>
 

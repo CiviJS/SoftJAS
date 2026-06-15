@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name'); // Ej: EXTRUSORA 1, EXTRUSORA 2
             $table->string('model')->nullable(); // Ej: TSJ-60
+            $table->string('brand');
             
             // Clasificación de maquinaria
             $table->string('type')->default('extrusora'); 
@@ -22,6 +23,7 @@ return new class extends Migration
             $table->decimal('screw_diameter_mm', 8, 2)->nullable(); 
             $table->string('screw_ratio')->nullable(); 
             $table->integer('maintenance_frequency_days')->default(180); 
+            $table->date('last_OilChange_at')->nullable(); 
             $table->date('last_maintenance_at')->nullable(); 
             
             // Estado operativo actual de la máquina

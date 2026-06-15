@@ -8,14 +8,16 @@ use App\Services\MachineService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
-
+use App\Services\RawMaterialService;
 class MachineMaintenanceController extends Controller
 {
+    protected $rawmaterials;
     protected $maintenanceService;
     protected $machineService;
-    public function __construct(MaintenanceService $maintenanceService, MachineService $machineService )
+    public function __construct(MaintenanceService $maintenanceService, MachineService $machineService, RawMaterialService $rawmaterials)
     {
         $this->machineService = $machineService;
+        $this->rawmaterials = $rawmaterials;
 
         $this->maintenanceService = $maintenanceService;
     }
@@ -23,7 +25,8 @@ class MachineMaintenanceController extends Controller
     public function index(): View
     {
         $maintenances = $this->maintenanceService->getHistory();
-        return view('maintenances.index', compact('maintenances'));
+        $oils = $this->rawmaterials->getMaterialsByType('Lubricantes y Químicos');
+        return view('maintenances.index', compact('maintenances', 'oils'));
     }
 
     public function create(): View
@@ -42,6 +45,8 @@ class MachineMaintenanceController extends Controller
             'cambio_de_aceite' => 'required|boolean',
             'description' => 'required|string|min:10',
             'responsible' => 'nullable|string|max:255',
+            'unidades_aceite'    => 'required_if:cambio_de_aceite,true|integer|min:1',
+            'raw_material_id'    => 'required_if:cambio_de_aceite,true|nullable|exists:raw_materials,id',
         ]);
 
         try {

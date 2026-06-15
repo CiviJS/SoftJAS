@@ -1,46 +1,36 @@
 <?php
+
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Machine;
+use Illuminate\Database\Seeder;
 
 class MachineSeeder extends Seeder
 {
     public function run(): void
     {
-        $machines = [
-            [
-                'name' => 'EXTRUSORA 1',
-                'model' => 'TSJ-60',
-                'screw_diameter_mm' => 60.00,
-                'screw_ratio' => '28 : 1',
-                'status' => 'activa',
-            ],
-            [
-                'name' => 'EXTRUSORA 2',
-                'model' => 'TSJ-75',
-                'screw_diameter_mm' => 75.00,
-                'screw_ratio' => '30 : 1',
-                'status' => 'mantenimiento',
-            ],
-            [
-                'name' => 'SELLADORA 1',
-                'model' => 'SL-40',
-                'screw_diameter_mm' => null,
-                'screw_ratio' => null,
-                'status' => 'activa',
-            ],
-            [
-                'name' => 'COMPRESOR DE AIRE',
-                'model' => 'CP-10',
-                'screw_diameter_mm' => null,
-                'screw_ratio' => null,
-                'status' => 'inactiva',
-            ],
-        ];
+        // Limpiamos la tabla de forma segura
+        Machine::query()->delete();
 
-        foreach ($machines as $machine) {
-            Machine::create($machine);
-        }
+        // 1. CREAR 22 MÁQUINAS ACTIVAS (Al día)
+        Machine::factory()->count(22)->create([
+            'status' => 'activa',
+            'last_maintenance_at' => now()->subDays(rand(1, 20))->format('Y-m-d'),
+            'last_OilChange_at'   => now()->subDays(rand(1, 20))->format('Y-m-d'),
+        ]);
+
+        // 2. CREAR 10 MÁQUINAS VENCIDAS (Para estresar los semáforos)
+        Machine::factory()->count(10)->create([
+            'status' => 'activa', // Siguen operando pero ya requieren mantenimiento urgente
+            'last_maintenance_at' => now()->subMonths(rand(7, 10))->format('Y-m-d'),
+            'last_OilChange_at'   => now()->subMonths(rand(7, 10))->format('Y-m-d'),
+        ]);
+
+        // 3. CREAR 3 MÁQUINAS EN MANTENIMIENTO (Paradas en taller)
+        Machine::factory()->count(3)->create([
+            'status' => 'mantenimiento',
+            'last_maintenance_at' => now()->subMonths(rand(2, 4))->format('Y-m-d'),
+            'last_OilChange_at'   => now()->subMonths(rand(2, 4))->format('Y-m-d'),
+        ]);
     }
 }

@@ -40,6 +40,7 @@ class MachineService
         return $this->model->create([
             'name' => $data['name'],
             'model' => $data['model'] ?? null,
+            'brand' => 'required|string|max:255', 
             'screw_diameter_mm' => $data['screw_diameter_mm'] ?? null,
             'screw_ratio' => $data['screw_ratio'] ?? null,
             'status' => $data['status'] ?? 'activa',
@@ -71,6 +72,7 @@ class MachineService
         $machine->update([
             'name' => $data['name'],
             'model' => $data['model'] ?? null,
+            'brand' => 'required|string|max:255', 
             'screw_diameter_mm' => $data['screw_diameter_mm'] ?? null,
             'screw_ratio' => $data['screw_ratio'] ?? null,
             'status' => $data['status'],
@@ -93,7 +95,7 @@ class MachineService
     public function forceDeleteMachine(int $id): void
     {
         $machine = $this->model->findOrFail($id);
-        $machine->forceDelete(); 
+        $machine->forceDelete();
     }
 
     public function findMachine(int $id): Machine

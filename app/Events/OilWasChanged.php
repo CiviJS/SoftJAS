@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Events;
 
 use App\Models\MachineMaintenance;
@@ -9,10 +10,15 @@ class OilWasChanged
 {
     use Dispatchable, SerializesModels;
 
-    public $maintenance; 
+    // 🚨 TIENE QUE SER PUBLIC para que el Listener la pueda ver
+    public MachineMaintenance $maintenance;
+    public ?int $materialId;
+    public int $unidades;
 
-    public function __construct(MachineMaintenance $maintenance)
+    public function __construct(MachineMaintenance $maintenance, ?int $materialId, int $unidades = 1)
     {
         $this->maintenance = $maintenance;
+        $this->materialId = $materialId;
+        $this->unidades = $unidades;
     }
 }

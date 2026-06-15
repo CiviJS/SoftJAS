@@ -75,7 +75,7 @@
                         </span>
                     </div>
 
-                    {{-- NUEVA SECCIÓN: Alerta de mantenimiento integrada por tarjeta --}}
+                    {{-- Alerta de mantenimiento general --}}
                     <div class="w-full h-px bg-slate-200/70"></div>
                     
                     <div class="flex items-center justify-between">
@@ -92,9 +92,41 @@
                             <span class="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md font-data">
                                 En {{ $machine->days_until_next_maintenance }} días
                             </span>
-                        @else
+                        @elseif($machine->maintenance_status === 'al_dia')
                             <span class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md font-data">
                                 Al día ({{ $machine->days_until_next_maintenance }}d)
+                            </span>
+                        @else
+                            <span class="text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md font-data">
+                                Config. Pendiente
+                            </span>
+                        @endif
+                    </div>
+                    
+                    {{-- Métrica: Control del cambio de aceite (Sincronizado con el modelo nuevo) --}}
+                    <div class="w-full h-px bg-slate-200/70"></div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-slate-500">Próximo cambio de aceite</span>
+                        @if($machine->oil_status === 'vencido')
+                            <span class="text-xs font-bold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded-md font-data animate-pulse">
+                                @if($machine->days_until_change_oil !== null)
+                                    Vencido ({{ abs($machine->days_until_change_oil) }}d)
+                                @else
+                                    Revisión Inicial
+                                @endif
+                            </span>
+                        @elseif($machine->oil_status === 'proximo')
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md font-data">
+                                En {{ $machine->days_until_change_oil }} días
+                            </span>
+                        @elseif($machine->oil_status === 'al_dia')
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-md font-data">
+                                Al día ({{ $machine->days_until_change_oil }}d)
+                            </span>
+                        @else
+                            <span class="text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md font-data">
+                                No aplica
                             </span>
                         @endif
                     </div>
@@ -164,5 +196,6 @@
         </div>
     @endforelse
 </div>
+
 
 @endsection

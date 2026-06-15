@@ -34,4 +34,5 @@ class MachineMaintenance extends Model
             ->withPivot('quantity_kg', 'quantity_bultos')
             ->withTimestamps();
     }
+    
 }

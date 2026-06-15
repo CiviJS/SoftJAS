@@ -34,29 +34,42 @@
             </div>
             <h3 class="text-sm font-semibold text-slate-700">Identificación</h3>
         </div>
-        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
 
-            <div>
-                <label for="name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                    Nombre / Identificador <span class="text-red-400 normal-case font-normal">*</span>
-                </label>
-                <input type="text" name="name" id="name" required value="{{ old('name') }}"
-                       placeholder="Ej: EXTRUSORA 1"
-                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('name') border-red-300 bg-red-50/50 @enderror">
-                @error('name')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-            </div>
+    {{-- Nombre --}}
+    <div>
+        <label for="name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Nombre / Identificador <span class="text-red-400 normal-case font-normal">*</span>
+        </label>
+        <input type="text" name="name" id="name" required value="{{ old('name') }}"
+               placeholder="Ej: EXTRUSORA 1"
+               class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('name') border-red-300 bg-red-50/50 @enderror">
+        @error('name')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+    </div>
 
-            <div>
-                <label for="model" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                    Modelo de Hoja Técnica
-                </label>
-                <input type="text" name="model" id="model" value="{{ old('model') }}"
-                       placeholder="Ej: TSJ-60"
-                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('model') border-red-300 @enderror">
-                @error('model')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-            </div>
+    {{-- Marca (NUEVO INPUT) --}}
+    <div>
+        <label for="brand" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Marca / Fabricante <span class="text-red-400 normal-case font-normal">*</span>
+        </label>
+        <input type="text" name="brand" id="brand" required value="{{ old('brand') }}"
+               placeholder="Ej: Schneider"
+               class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('brand') border-red-300 @enderror">
+        @error('brand')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+    </div>
 
-        </div>
+    {{-- Modelo --}}
+    <div>
+        <label for="model" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+            Modelo de Hoja Técnica
+        </label>
+        <input type="text" name="model" id="model" value="{{ old('model') }}"
+               placeholder="Ej: TSJ-60"
+               class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('model') border-red-300 @enderror">
+        @error('model')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+    </div>
+
+</div>
     </div>
 
     {{-- ─── Especificaciones del husillo ────────────────────────────── --}}
@@ -86,25 +99,29 @@
                 @error('screw_diameter_mm')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
             
+            
             <div>
-                <label for="screw_diameter_mm" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                    Frecuencia de mantenimiento (dias)
+                {{-- 🛠️ CORREGIDO: "for" apuntando al id correcto --}}
+                <label for="maintenance_frequency_days" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Frecuencia de mantenimiento
                 </label>
                 <div class="relative">
-                    <input type="number" name="maintenance_frequency_days" id="screw_diameter_mm"
-                           step="0.01" min="0.01" value="{{ old('maintenance_frequency_days') }}"
-                           placeholder="180 = 6 meses"
-                           class="w-full px-3.5 py-2.5 pr-12 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('maintenance_frequency_days') border-red-300 @enderror">
-                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">mm</span>
+                    {{-- 🛠️ CORREGIDO: ID único, step entero y sufijo en días --}}
+                    <input type="number" name="maintenance_frequency_days" id="maintenance_frequency_days"
+                           step="1" min="1" value="{{ old('maintenance_frequency_days') }}"
+                           placeholder="180 (6 meses)"
+                           class="w-full px-3.5 py-2.5 pr-16 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('maintenance_frequency_days') border-red-300 @enderror">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">días</span>
                 </div>
                 @error('maintenance_frequency_days')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
-            <div>
+
+            <div class="sm:col-span-2">
                 <label for="screw_ratio" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                     Relación L/D
                 </label>
                 <input type="text" name="screw_ratio" id="screw_ratio" value="{{ old('screw_ratio') }}"
-                       placeholder="Ej: 28 : 1"
+                       placeholder="Ej: 28:1"
                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('screw_ratio') border-red-300 @enderror">
                 @error('screw_ratio')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>

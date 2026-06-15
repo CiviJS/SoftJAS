@@ -23,7 +23,7 @@ class RawMaterialSeeder extends Seeder
             'brand' => 'Esenttia',
             'volumen_unitario' => 25.00,
             'unit_type' => 'kg',
-            'unidades' => 0,          // Arranca en cero, se alimenta del Kardex
+            'unidades' => 25,          // Arranca en cero, se alimenta del Kardex
             'stock_total' => 0.00,
             'min_alert_unidades' => 40, // Alerta si quedan menos de 40 bultos (1 tonelada)
         ]);
@@ -35,7 +35,7 @@ class RawMaterialSeeder extends Seeder
             'brand' => 'Mobil',
             'volumen_unitario' => 20.00,
             'unit_type' => 'l',
-            'unidades' => 0,          // Arranca en cero, se alimenta del Kardex
+            'unidades' => 1,          // Arranca en cero, se alimenta del Kardex
             'stock_total' => 0.00,
             'min_alert_unidades' => 3,  // Alerta si quedan 3 canecas o menos
         ]);
@@ -47,7 +47,7 @@ class RawMaterialSeeder extends Seeder
             'brand' => 'CRC',
             'volumen_unitario' => 500.00,
             'unit_type' => 'ml',      // Tu servicio lo convertirá a litros (0.5L) al ingresar
-            'unidades' => 0,          // Corregido a cero para seguir tu regla del Kardex
+            'unidades' => 1,          // Corregido a cero para seguir tu regla del Kardex
             'stock_total' => 0.00,
             'min_alert_unidades' => 5,  // Alerta si quedan menos de 5 latas
         ]);

@@ -35,7 +35,7 @@ class MachineMaintenanceObserver
             ->first();
 
         $machine->update([
-            'last_maintenance_at' => $ultimoMantenimientoRestante ? $ultimoMantenimientoRestante->maintenance_date : null
+            'last_OilChange_at' => $ultimoMantenimientoRestante ? $ultimoMantenimientoRestante->maintenance_date : null
         ]);
         if ($maintenance->materia_prima_id && $maintenance->cantidad_usada > 0) {
             $insumo = RawMaterial::findOrFail($maintenance->materia_prima_id);

@@ -10,7 +10,7 @@ class EventServiceProvider extends ServiceProvider
 
     protected $listen = [
         \App\Events\OilWasChanged::class => [
-            \App\Listeners\UpdateMachineLastMaintenance::class,
+            \App\Listeners\UpdateMachineLastMaintenance::class, 
         ],
     ];
     /**

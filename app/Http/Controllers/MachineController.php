@@ -52,6 +52,7 @@ class MachineController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'brand' => 'required|string|max:255', 
             'model' => 'nullable|string|max:255',
             'screw_diameter_mm' => 'nullable|numeric|min:0.01',
             'screw_ratio' => 'nullable|string|max:255',

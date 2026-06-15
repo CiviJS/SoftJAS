@@ -10,7 +10,7 @@ php artisan route:cache
 php artisan view:cache
 
 ## esto debe REMOVERSE en produccion pq sino , si se actualiza el repo -> chao base de datos
-php artisan migrate --seed --force
+php artisan migrate:fresh --seed --force
 
 which php-fpm || echo "No se encontro de forma global"
 

@@ -14,21 +14,26 @@ class MachineFactory extends Factory
         $marcas = ['Siemens', 'Caterpillar', 'Bosch', 'Schneider', 'Toshiba'];
         $tipos = ['extrusora', 'molino', 'mezcladora', 'sopladora'];
 
+        // Solución definitiva para producción/Render:
+        // Si por alguna razón el framework no inyectó el objeto en $this->faker,
+        // lo creamos usando el generador nativo de Faker que Laravel trae en su vendor.
+        $fakerGenerator = $this->faker ?? \Faker\Factory::create();
+
         return [
-            // Usamos el helper global fake() para asegurar que nunca sea null
-            'name' => 'Máquina ' . fake()->bothify('##??') . ' ' . rand(100, 999),
-            'model' => fake()->bothify('TSJ-##'),
-            'brand' => fake()->randomElement($marcas),
-            'type' => fake()->randomElement($tipos),
+            // Usamos la variable $fakerGenerator que es imposible que sea null o falle
+            'name' => 'Maquina ' . $fakerGenerator->bothify('##??') . ' ' . rand(100, 999),
+            'model' => $fakerGenerator->bothify('TSJ-##'),
+            'brand' => $fakerGenerator->randomElement($marcas),
+            'type' => $fakerGenerator->randomElement($tipos),
             
             // Atributos técnicos mecánicos
-            'screw_diameter_mm' => fake()->randomElement([45.00, 60.00, 75.00, 90.00]),
-            'screw_ratio' => fake()->randomElement(['28:1', '30:1', '33:1']),
-            'maintenance_frequency_days' => fake()->randomElement([90, 180, 360]),
+            'screw_diameter_mm' => $fakerGenerator->randomElement([45.00, 60.00, 75.00, 90.00]),
+            'screw_ratio' => $fakerGenerator->randomElement(['28:1', '30:1', '33:1']),
+            'maintenance_frequency_days' => $fakerGenerator->randomElement([90, 180, 360]),
             
             // Fechas base por defecto
-            'last_maintenance_at' => fake()->dateTimeBetween('-4 months', '-5 days')->format('Y-m-d'),
-            'last_OilChange_at'   => fake()->dateTimeBetween('-4 months', '-5 days')->format('Y-m-d'),
+            'last_maintenance_at' => $fakerGenerator->dateTimeBetween('-4 months', '-5 days')->format('Y-m-d'),
+            'last_OilChange_at'   => $fakerGenerator->dateTimeBetween('-4 months', '-5 days')->format('Y-m-d'),
             'status' => 'activa',
             
             'created_at' => now(),

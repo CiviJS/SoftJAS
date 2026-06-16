@@ -13,27 +13,31 @@ class MachineFactory extends Factory
     {
         $marcas = ['Siemens', 'Caterpillar', 'Bosch', 'Schneider', 'Toshiba'];
         $tipos = ['extrusora', 'molino', 'mezcladora', 'sopladora'];
+        $ratios = ['28:1', '30:1', '33:1'];
+        $letras = ['A', 'B', 'C', 'X', 'Y'];
 
-        // Solución definitiva para producción/Render:
-        // Si por alguna razón el framework no inyectó el objeto en $this->faker,
-        // lo creamos usando el generador nativo de Faker que Laravel trae en su vendor.
-        $fakerGenerator = $this->faker ?? \Faker\Factory::create();
+        // Generamos un string aleatorio nativo para el nombre y modelo sin usar Faker
+        $randomName = 'Maquina ' . rand(10, 99) . $letras[array_rand($letras)] . $letras[array_rand($letras)] . ' ' . rand(100, 999);
+        $randomModel = 'TSJ-' . rand(10, 99);
+
+        // Generar una fecha aleatoria nativa de hace unos meses
+        $diasAleatorios = rand(5, 120);
+        $fechaMantenimiento = date('Y-m-d', strtotime("-$diasAleatorios days"));
 
         return [
-            // Usamos la variable $fakerGenerator que es imposible que sea null o falle
-            'name' => 'Maquina ' . $fakerGenerator->bothify('##??') . ' ' . rand(100, 999),
-            'model' => $fakerGenerator->bothify('TSJ-##'),
-            'brand' => $fakerGenerator->randomElement($marcas),
-            'type' => $fakerGenerator->randomElement($tipos),
+            'name' => $randomName,
+            'model' => $randomModel,
+            'brand' => $marcas[array_rand($marcas)],
+            'type' => $tipos[array_rand($tipos)],
             
             // Atributos técnicos mecánicos
-            'screw_diameter_mm' => $fakerGenerator->randomElement([45.00, 60.00, 75.00, 90.00]),
-            'screw_ratio' => $fakerGenerator->randomElement(['28:1', '30:1', '33:1']),
-            'maintenance_frequency_days' => $fakerGenerator->randomElement([90, 180, 360]),
+            'screw_diameter_mm' => $this->faker->randomElement ?? [45.00, 60.00, 75.00, 90.00][rand(0, 3)],
+            'screw_ratio' => $ratios[array_rand($ratios)],
+            'maintenance_frequency_days' => [90, 180, 360][rand(0, 2)],
             
-            // Fechas base por defecto
-            'last_maintenance_at' => $fakerGenerator->dateTimeBetween('-4 months', '-5 days')->format('Y-m-d'),
-            'last_OilChange_at'   => $fakerGenerator->dateTimeBetween('-4 months', '-5 days')->format('Y-m-d'),
+            // Fechas base por defecto nativas
+            'last_maintenance_at' => $fechaMantenimiento,
+            'last_OilChange_at'   => $fechaMantenimiento,
             'status' => 'activa',
             
             'created_at' => now(),

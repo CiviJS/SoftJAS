@@ -11,7 +11,6 @@ use Exception;
 
 class InventoryMovementService
 {
-  
     public function getHistory(): Collection
     {
         return InventoryMovement::with(['rawMaterial', 'product'])
@@ -25,14 +24,11 @@ class InventoryMovementService
         return DB::transaction(function () use ($data) {
             $type = $data['type'];
 
-            // === CASO A: ENTRADA DE MATERIA PRIMA (Abastecimiento) ===
             if ($type === 'entrada_mp') {
                 $material = RawMaterial::findOrFail($data['raw_material_id']);
-                
                 $unidadesEntrada = $data['cantidad'];
                 $volumenIndividual = $data['volumen_unitario'] ?? $material->volumen_unitario;
                 
-                // Conversión matemática si viene en mililitros
                 if ($material->unit_type === 'ml' || ($data['unit_type'] ?? '') === 'ml') {
                     $netoOperado = ($unidadesEntrada * $volumenIndividual) / 1000;
                 } else {
@@ -44,7 +40,6 @@ class InventoryMovementService
                 $material->save();
             }
 
-            // === CASO B: SALIDA DE MATERIA PRIMA (Producción / Extrusión) ===
             elseif ($type === 'salida_mp') {
                 $material = RawMaterial::findOrFail($data['raw_material_id']);
                 $unidadesSalida = $data['cantidad'];
@@ -64,37 +59,29 @@ class InventoryMovementService
                 $material->save();
             }
 
-            // === CASO C: SALIDA POR MANTENIMIENTO TÉCNICO (Consumos Líquidos/Sueltos) ===
             elseif ($type === 'salida_mantenimiento') {
                 $material = RawMaterial::findOrFail($data['raw_material_id']);
-                
-                // En mantenimiento se gasta contenido neto suelto (ej: 5 litros)
-                // Usamos 'volumen_unitario' en el formulario para capturar ese neto exacto consumido
-                $netoConsumido = $data['volumen_unitario']; 
-                $unidadesCompletasAGastar = $data['cantidad'] ?? 0; // Por si descartan la caneca/bote entero
+                $unidadesCompletasAGastar = $data['cantidad'] ?? 1;
+                $netoConsumido = $data['volumen_unitario'] ?? ($unidadesCompletasAGastar * $material->volumen_unitario);
 
                 if ($material->stock_total < $netoConsumido) {
                     throw new Exception("Fluido insuficiente para el mantenimiento de {$material->name}. Disponible: {$material->stock_total}");
                 }
 
-                if ($unidadesCompletasAGastar > 0 && $material->unidades < $unidadesCompletasAGastar) {
+                if ($material->unidades < $unidadesCompletasAGastar) {
                     throw new Exception("No hay suficientes envases físicos para descontar.");
                 }
 
                 $material->decrement('stock_total', $netoConsumido);
-                if ($unidadesCompletasAGastar > 0) {
-                    $material->decrement('unidades', $unidadesCompletasAGastar);
-                }
+                $material->decrement('unidades', $unidadesCompletasAGastar);
                 $material->save();
             }
 
-            // === CASO D: ENTRADA DE PRODUCTO TERMINADO (Producción) ===
             elseif ($type === 'entrada_pt') {
                 $product = Product::findOrFail($data['product_id']);
                 $product->increment('stock_bultos', $data['cantidad']);
             }
 
-            // === CASO E: SALIDA DE PRODUCTO TERMINADO (Despacho / Venta de Jason) ===
             elseif ($type === 'salida_pt') {
                 $product = Product::findOrFail($data['product_id']);
 
@@ -105,7 +92,6 @@ class InventoryMovementService
                 $product->decrement('stock_bultos', $data['cantidad']);
             }
 
-            // Guardar el registro final del Kardex histórico
             return InventoryMovement::create([
                 'type' => $type,
                 'raw_material_id' => $data['raw_material_id'] ?? null,
@@ -133,7 +119,6 @@ class InventoryMovementService
             $inverseType = null;
             $destinationOrSource = "Anulación de Movimiento #" . $originalMovement->id;
 
-            // --- REVERSIÓN DE ENTRADA DE MATERIA PRIMA ---
             if ($originalMovement->type === 'entrada_mp') {
                 $inverseType = 'salida_mp';
                 $material = RawMaterial::findOrFail($originalMovement->raw_material_id);
@@ -150,7 +135,6 @@ class InventoryMovementService
                 $material->save();
             } 
             
-            // --- REVERSIÓN DE SALIDA DE MATERIA PRIMA ---
             elseif ($originalMovement->type === 'salida_mp') {
                 $inverseType = 'entrada_mp';
                 $material = RawMaterial::findOrFail($originalMovement->raw_material_id);
@@ -163,7 +147,6 @@ class InventoryMovementService
                 $material->save();
             } 
             
-            // --- REVERSIÓN DE CONSUMO POR MANTENIMIENTO ---
             elseif ($originalMovement->type === 'salida_mantenimiento') {
                 $inverseType = 'entrada_mp';
                 $material = RawMaterial::findOrFail($originalMovement->raw_material_id);
@@ -181,7 +164,6 @@ class InventoryMovementService
                 $material->save();
             }
             
-            // --- REVERSIÓN DE ENTRADA DE PRODUCTO TERMINADO ---
             elseif ($originalMovement->type === 'entrada_pt') {
                 $inverseType = 'salida_pt';
                 $product = Product::findOrFail($originalMovement->product_id);
@@ -192,17 +174,14 @@ class InventoryMovementService
                 $product->decrement('stock_bultos', $originalMovement->cantidad);
             } 
             
-            // --- REVERSIÓN DE SALIDA DE PRODUCTO TERMINADO (Devolución) ---
             elseif ($originalMovement->type === 'salida_pt') {
                 $inverseType = 'entrada_pt';
                 $product = Product::findOrFail($originalMovement->product_id);
                 $product->increment('stock_bultos', $originalMovement->cantidad);
             }
 
-            // 3. Marcar el registro original como anulado
             $originalMovement->update(['is_annuled' => true]);
 
-            // 4. Insertar la contra-partida histórica limpia
             return InventoryMovement::create([
                 'type' => $inverseType,
                 'raw_material_id' => $originalMovement->raw_material_id,

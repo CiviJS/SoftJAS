@@ -21,18 +21,15 @@ class MachineMaintenance extends Model
         'responsible',
     ];
 
-
     public function machine(): BelongsTo
     {
         return $this->belongsTo(Machine::class)->withTrashed();
-
     }
 
     public function rawMaterials(): BelongsToMany
     {
-        return $this->belongsToMany(RawMaterial::class, 'maintenance_raw_material')
-            ->withPivot('quantity_kg', 'quantity_bultos')
+        return $this->belongsToMany(RawMaterial::class, 'maintenance_raw_material', 'machine_maintenance_id', 'raw_material_id')
+            ->withPivot('cantidad_usada')
             ->withTimestamps();
     }
-    
 }

@@ -5,7 +5,6 @@
 
 @section('content')
 
-{{-- ─── ENCABEZADO DE LA VISTA ────────────────────────────────────────── --}}
 <div class="flex items-center justify-between mb-8">
     <div>
         <h2 class="text-xl font-semibold text-slate-800">Reportar Actividad Técnica</h2>
@@ -23,7 +22,6 @@
 <form action="{{ route('maintenances.store') }}" method="POST" class="space-y-5">
     @csrf
 
-    {{-- ─── PASO 1: SELECCIÓN DE EQUIPO ───────────────────────────────── --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
             <div class="w-6 h-6 rounded-md bg-indigo-100 flex items-center justify-center">
@@ -51,8 +49,6 @@
         </div>
     </div>
 
-    {{-- ─── PASO 2: CLASIFICACIÓN Y CONTROL ───────────────────────────── --}}
-{{-- ─── PASO 2: CLASIFICACIÓN Y CONTROL ───────────────────────────── --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
             <div class="w-6 h-6 rounded-md bg-slate-200 flex items-center justify-center">
@@ -64,20 +60,17 @@
         </div>
         
         <div class="p-6 space-y-6">
-            {{-- Primera fila: Fecha y Tipo --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {{-- Fecha de Intervención --}}
                 <div>
                     <label for="maintenance_date" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                         Fecha de Intervención <span class="text-red-400 normal-case font-normal">*</span>
                     </label>
                     <input type="date" name="maintenance_date" id="maintenance_date" required 
                            value="{{ old('maintenance_date', now()->format('Y-m-d')) }}"
-                           class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('maintenance_date') border-red-300 @enderror">
+                           class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('maintenance_date') border-red-300 @enderror">
                     @error('maintenance_date')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
                 </div>
 
-                {{-- Tipo de Tarea --}}
                 <div>
                     <label for="type" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                         Tipo de Tarea <span class="text-red-400 normal-case font-normal">*</span>
@@ -96,14 +89,12 @@
 
             <hr class="border-slate-100">
 
-            {{-- Segunda fila: Interruptor Cambio de Aceite --}}
             <div>
                 <span class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
                     ¿Se realizó cambio de aceite? <span class="text-red-400 normal-case font-normal">*</span>
                 </span>
                 
                 <div class="grid grid-cols-2 gap-3 max-w-xs">
-                    {{-- Opción: SÍ --}}
                     <label class="relative cursor-pointer">
                         <input type="radio" name="cambio_de_aceite" value="1" class="peer sr-only" onchange="toggleOilFields()"
                             {{ old('cambio_de_aceite', '0') == '1' ? 'checked' : '' }}>
@@ -115,7 +106,6 @@
                         </div>
                     </label>
 
-                    {{-- Opción: NO --}}
                     <label class="relative cursor-pointer">
                         <input type="radio" name="cambio_de_aceite" value="0" class="peer sr-only" onchange="toggleOilFields()"
                             {{ old('cambio_de_aceite', '0') == '0' ? 'checked' : '' }}>
@@ -130,9 +120,7 @@
                 @error('cambio_de_aceite')<p class="mt-2 text-xs text-rose-500">{{ $message }}</p>@enderror
             </div>
 
-            {{-- 🚨 SECCIÓN DINÁMICA: SE ACTIVA SI SE SELECCIONA "SÍ" ─── --}}
             <div id="section_oil_consumables" class="hidden p-5 rounded-2xl bg-slate-50 border border-slate-200/60 grid grid-cols-1 sm:grid-cols-2 gap-5 transition-all">
-                {{-- Selección de Aceite (RawMaterial) --}}
                 <div>
                     <label for="raw_material_id" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                         Aceite / Lubricante Utilizado <span class="text-red-400 normal-case font-normal">*</span>
@@ -140,7 +128,7 @@
                     <select name="raw_material_id" id="raw_material_id"
                             class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('raw_material_id') border-red-300 @enderror">
                         <option value="">— Seleccione el lubricante del inventario —</option>
-                        @foreach($oils as $oil) {{-- Recuerda pasar la variable filtrada desde el controlador --}}
+                        @foreach($oils as $oil)
                             <option value="{{ $oil->id }}" {{ old('raw_material_id') == $oil->id ? 'selected' : '' }}>
                                 {{ $oil->name }} (Disponibles: {{ $oil->unidades }} {{ $oil->unit_type ?? 'U' }})
                             </option>
@@ -149,7 +137,6 @@
                     @error('raw_material_id')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
                 </div>
 
-                {{-- Cantidad de Canecas / Unidades --}}
                 <div>
                     <label for="unidades_aceite" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                         Cantidad de Unidades Gastadas <span class="text-red-400 normal-case font-normal">*</span>
@@ -165,7 +152,6 @@
         </div>
     </div>
 
-    {{-- ─── PASO 3: RESPONSABLE Y DETALLES ───────────────────────────── --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
             <div class="w-6 h-6 rounded-md bg-slate-200 flex items-center justify-center">
@@ -176,7 +162,6 @@
             <h3 class="text-sm font-semibold text-slate-700">Detalle del Soporte Ejecutado</h3>
         </div>
         <div class="p-6 space-y-5">
-            {{-- Técnico Responsable --}}
             <div>
                 <label for="responsible" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                     Técnico / Ingeniero Responsable
@@ -187,7 +172,6 @@
                 @error('responsible')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
 
-            {{-- Descripción Detallada --}}
             <div>
                 <label for="description" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                     Descripción Detallada del Trabajo <span class="text-red-400 normal-case font-normal">*</span>
@@ -199,7 +183,6 @@
         </div>
     </div>
 
-    {{-- ─── ACCIONES DEL FORMULARIO ───────────────────────────────────── --}}
     <div class="flex items-center justify-between pt-2">
         <a href="{{ route('maintenances.index') }}"
            class="px-5 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">
@@ -216,7 +199,6 @@
 
 </form>
 
-{{-- ─── LÓGICA REACTIVA DE PLACEHOLDERS (IGUAL AL EJEMPLO) ──────────── --}}
 <script>
     function updateLabelsAndPlaceholders() {
         const type = document.getElementById('type').value;
@@ -233,7 +215,6 @@
         }
     }
 
-    // 🚨 NUEVA FUNCIÓN: Muestra u oculta la sección de consumibles de aceite
     function toggleOilFields() {
         const checkedRadio = document.querySelector('input[name="cambio_de_aceite"]:checked');
         const oilSection = document.getElementById('section_oil_consumables');
@@ -251,10 +232,9 @@
         }
     }
 
-    // Ejecutar al cargar la página
     document.addEventListener('DOMContentLoaded', () => {
         updateLabelsAndPlaceholders();
-        toggleOilFields(); // Ejecutar para verificar si viene de un error de validación (conservar old)
+        toggleOilFields();
     });
 </script>
 

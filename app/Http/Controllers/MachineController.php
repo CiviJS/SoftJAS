@@ -30,19 +30,26 @@ class MachineController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+       
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'model' => 'nullable|string|max:255',
-            'screw_diameter_mm' => 'nullable|numeric|min:0.01',
-            'screw_ratio' => 'nullable|string|max:255',
-            'status' => 'required|in:activa,mantenimiento,inactiva',
+            'name'                       => 'required|string|max:255',
+            'brand'                      => 'required|string|max:255', 
+            'model'                      => 'nullable|string|max:255',
+            'screw_diameter_mm'          => 'nullable|numeric|min:0.01',
+            'screw_ratio'                => 'nullable|string|max:255',
+            'status'                     => 'required|in:activa,mantenimiento,inactiva',
             'maintenance_frequency_days' => 'required|integer|min:1',
+            
+            // Atributos del semáforo de aceite y fechas iniciales opcionales
+            'Oil_Change_frecuency_days'  => 'required|integer|min:1',  
+            'last_maintenance_at'        => 'nullable|date',          
+            'last_OilChange_at'          => 'nullable|date',           
         ]);
 
         try {
             $this->machineService->createMachine($validated);
             return redirect()->route('machines.index')
-                ->with('success', 'Máquina registrada en el sistema de planta.');
+                ->with('success', 'Máquina registrada correctamente en el sistema de planta.');
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
@@ -50,14 +57,20 @@ class MachineController extends Controller
 
     public function update(Request $request, int $id): RedirectResponse
     {
+   
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'brand' => 'required|string|max:255', 
-            'model' => 'nullable|string|max:255',
-            'screw_diameter_mm' => 'nullable|numeric|min:0.01',
-            'screw_ratio' => 'nullable|string|max:255',
-            'status' => 'required|in:activa,mantenimiento,inactiva',
+            'name'                       => 'required|string|max:255',
+            'brand'                      => 'required|string|max:255', 
+            'model'                      => 'nullable|string|max:255',
+            'screw_diameter_mm'          => 'nullable|numeric|min:0.01',
+            'screw_ratio'                => 'nullable|string|max:255',
+            'status'                     => 'required|in:activa,mantenimiento,inactiva',
             'maintenance_frequency_days' => 'required|integer|min:1',
+            
+           
+            'Oil_Change_frecuency_days'  => 'required|integer|min:1',
+            'last_maintenance_at'        => 'nullable|date',
+            'last_OilChange_at'          => 'nullable|date',
         ]);
 
         try {
@@ -82,21 +95,15 @@ class MachineController extends Controller
         }
     }
 
-    /**
-     * Mostrar el formulario de edición con los datos actuales y su hoja de vida paginada.
-     */
+   
     public function edit(int $id): View
     {
-        // 1. Recuperamos la máquina base de manera independiente por medio del servicio
         $machine = $this->machineService->getMachineById($id);
 
-        // 2. Obtenemos los mantenimientos paginados llamando al Query Builder de la relación
-        // Esto asume que tu servicio puede retornar la query o que la manejas directo desde el modelo aquí
         $maintenances = $machine->maintenances()
             ->orderBy('maintenance_date', 'desc')
             ->paginate(5);
 
-        // Ahora ambas variables existen y están listas para la vista 'machines.edit'
         return view('machines.edit', compact('machine', 'maintenances'));
     }
 

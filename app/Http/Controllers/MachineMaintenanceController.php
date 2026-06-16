@@ -9,31 +9,31 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use App\Services\RawMaterialService;
+
 class MachineMaintenanceController extends Controller
 {
     protected $rawmaterials;
     protected $maintenanceService;
     protected $machineService;
+
     public function __construct(MaintenanceService $maintenanceService, MachineService $machineService, RawMaterialService $rawmaterials)
     {
         $this->machineService = $machineService;
         $this->rawmaterials = $rawmaterials;
-
         $this->maintenanceService = $maintenanceService;
     }
 
     public function index(): View
     {
         $maintenances = $this->maintenanceService->getHistory();
-        $oils = $this->rawmaterials->getMaterialsByType('Lubricantes y Químicos');
-        return view('maintenances.index', compact('maintenances', 'oils'));
+        return view('maintenances.index', compact('maintenances'));
     }
 
     public function create(): View
     {
-        // Solo traer máquinas que no estén borradas lógicamente para el formulario
         $machines = $this->machineService->getAllMachines();
-        return view('maintenances.create', compact('machines'));
+        $oils = $this->rawmaterials->getMaterialsByType('Lubricantes y Químicos');
+        return view('maintenances.create', compact('machines', 'oils'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -45,9 +45,13 @@ class MachineMaintenanceController extends Controller
             'cambio_de_aceite' => 'required|boolean',
             'description' => 'required|string|min:10',
             'responsible' => 'nullable|string|max:255',
-            'unidades_aceite'    => 'required_if:cambio_de_aceite,true|integer|min:1',
-            'raw_material_id'    => 'required_if:cambio_de_aceite,true|nullable|exists:raw_materials,id',
+            'unidades_aceite' => 'required_if:cambio_de_aceite,true|nullable|integer|min:1',
+            'raw_material_id' => 'required_if:cambio_de_aceite,true|nullable|exists:raw_materials,id',
         ]);
+
+        if ($validated['cambio_de_aceite']) {
+            $validated['unidades'] = $validated['unidades_aceite'];
+        }
 
         try {
             $this->maintenanceService->createMaintenance($validated);

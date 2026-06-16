@@ -5,7 +5,6 @@
 
 @section('content')
 
-{{-- ─── Encabezado ──────────────────────────────────────────────────── --}}
 <div class="flex items-center justify-between mb-8">
     <div>
         <h2 class="text-xl font-semibold text-slate-800">Registrar Nuevo Equipo</h2>
@@ -23,7 +22,6 @@
 <form action="{{ route('machines.store') }}" method="POST" class="space-y-5">
     @csrf
 
-    {{-- ─── Identificación ──────────────────────────────────────────── --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
             <div class="w-6 h-6 rounded-md bg-indigo-100 flex items-center justify-center">
@@ -36,43 +34,39 @@
         </div>
         <div class="p-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
 
-    {{-- Nombre --}}
-    <div>
-        <label for="name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-            Nombre / Identificador <span class="text-red-400 normal-case font-normal">*</span>
-        </label>
-        <input type="text" name="name" id="name" required value="{{ old('name') }}"
-               placeholder="Ej: EXTRUSORA 1"
-               class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('name') border-red-300 bg-red-50/50 @enderror">
-        @error('name')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            <div>
+                <label for="name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Nombre / Identificador <span class="text-red-400 normal-case font-normal">*</span>
+                </label>
+                <input type="text" name="name" id="name" required value="{{ old('name') }}"
+                       placeholder="Ej: EXTRUSORA 1"
+                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('name') border-red-300 bg-red-50/50 @enderror">
+                @error('name')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="brand" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Marca / Fabricante <span class="text-red-400 normal-case font-normal">*</span>
+                </label>
+                <input type="text" name="brand" id="brand" required value="{{ old('brand') }}"
+                       placeholder="Ej: Schneider"
+                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('brand') border-red-300 @enderror">
+                @error('brand')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="model" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Modelo de Hoja Técnica
+                </label>
+                <input type="text" name="model" id="model" value="{{ old('model') }}"
+                       placeholder="Ej: TSJ-60"
+                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('model') border-red-300 @enderror">
+                @error('model')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+        </div>
     </div>
 
-    {{-- Marca (NUEVO INPUT) --}}
-    <div>
-        <label for="brand" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-            Marca / Fabricante <span class="text-red-400 normal-case font-normal">*</span>
-        </label>
-        <input type="text" name="brand" id="brand" required value="{{ old('brand') }}"
-               placeholder="Ej: Schneider"
-               class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('brand') border-red-300 @enderror">
-        @error('brand')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-    </div>
-
-    {{-- Modelo --}}
-    <div>
-        <label for="model" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-            Modelo de Hoja Técnica
-        </label>
-        <input type="text" name="model" id="model" value="{{ old('model') }}"
-               placeholder="Ej: TSJ-60"
-               class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('model') border-red-300 @enderror">
-        @error('model')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-    </div>
-
-</div>
-    </div>
-
-    {{-- ─── Especificaciones del husillo ────────────────────────────── --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
             <div class="w-6 h-6 rounded-md bg-slate-200 flex items-center justify-center">
@@ -98,25 +92,8 @@
                 </div>
                 @error('screw_diameter_mm')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
-            
-            
-            <div>
-                {{-- 🛠️ CORREGIDO: "for" apuntando al id correcto --}}
-                <label for="maintenance_frequency_days" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                    Frecuencia de mantenimiento
-                </label>
-                <div class="relative">
-                    {{-- 🛠️ CORREGIDO: ID único, step entero y sufijo en días --}}
-                    <input type="number" name="maintenance_frequency_days" id="maintenance_frequency_days"
-                           step="1" min="1" value="{{ old('maintenance_frequency_days') }}"
-                           placeholder="180 (6 meses)"
-                           class="w-full px-3.5 py-2.5 pr-16 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('maintenance_frequency_days') border-red-300 @enderror">
-                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">días</span>
-                </div>
-                @error('maintenance_frequency_days')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-            </div>
 
-            <div class="sm:col-span-2">
+            <div>
                 <label for="screw_ratio" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                     Relación L/D
                 </label>
@@ -129,7 +106,81 @@
         </div>
     </div>
 
-    {{-- ─── Estado operativo ────────────────────────────────────────── --}}
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+            <div class="w-6 h-6 rounded-md bg-amber-100 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-700">Frecuencias de Control de Mantenimiento</h3>
+        </div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+            <div>
+                <label for="maintenance_frequency_days" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Mantenimiento General <span class="text-red-400 normal-case font-normal">*</span>
+                </label>
+                <div class="relative">
+                    <input type="number" name="maintenance_frequency_days" id="maintenance_frequency_days" required
+                           step="1" min="1" value="{{ old('maintenance_frequency_days') }}"
+                           placeholder="Ej: 180 (6 meses)"
+                           class="w-full px-3.5 py-2.5 pr-16 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('maintenance_frequency_days') border-red-300 @enderror">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">días</span>
+                </div>
+                @error('maintenance_frequency_days')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="Oil_Change_frecuency_days" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Cambio de Aceite Extrusora <span class="text-red-400 normal-case font-normal">*</span>
+                </label>
+                <div class="relative">
+                    <input type="number" name="Oil_Change_frecuency_days" id="Oil_Change_frecuency_days" required
+                           step="1" min="1" value="{{ old('Oil_Change_frecuency_days') }}"
+                           placeholder="Ej: 180 (6 meses)"
+                           class="w-full px-3.5 py-2.5 pr-16 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('Oil_Change_frecuency_days') border-red-300 @enderror">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium pointer-events-none">días</span>
+                </div>
+                @error('Oil_Change_frecuency_days')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+            <div class="w-6 h-6 rounded-md bg-blue-100 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-700">Historial de Fechas Iniciales</h3>
+            <span class="ml-auto text-xs text-slate-400 font-medium">Opcional</span>
+        </div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+            <div>
+                <label for="last_maintenance_at" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Último Mantenimiento General
+                </label>
+                <input type="date" name="last_maintenance_at" id="last_maintenance_at" value="{{ old('last_maintenance_at') }}"
+                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('last_maintenance_at') border-red-300 @enderror">
+                @error('last_maintenance_at')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label for="last_OilChange_at" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Último Cambio de Aceite
+                </label>
+                <input type="date" name="last_OilChange_at" id="last_OilChange_at" value="{{ old('last_OilChange_at') }}"
+                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('last_OilChange_at') border-red-300 @enderror">
+                @error('last_OilChange_at')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+        </div>
+    </div>
+
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
             <div class="w-6 h-6 rounded-md bg-emerald-100 flex items-center justify-center">
@@ -180,7 +231,6 @@
         </div>
     </div>
 
-    {{-- ─── Acciones ─────────────────────────────────────────────────── --}}
     <div class="flex items-center justify-between pt-2">
         <a href="{{ route('machines.index') }}"
            class="px-5 py-2.5 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">

@@ -11,12 +11,17 @@ class RawMaterialService
 {
     public function getAllMaterials(): Collection
     {
-        // Cargamos la relación de clasificación ansiosamente (Eager Loading) para optimizar consultas en las tablas
         return RawMaterial::with('typeMaterial')->orderBy('name')->get();
     }
     public function getMaterialsByType(string $type): Collection
     {
-        return RawMaterial::with('typeMaterial')->where($type)->orderBy('name')->get();
+        return RawMaterial::with('typeMaterial')->whereHas('typeMaterial', function ($query) use ($type) 
+        {
+            $query->where('name', $type)
+                  ->orWhere('slug', $type);
+        })
+        ->orderBy('name')
+        ->get();
     }
 
     public function findMaterial(int $id): RawMaterial

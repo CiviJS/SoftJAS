@@ -8,59 +8,51 @@ use App\Http\Controllers\MachineController;
 use App\Http\Controllers\MachineMaintenanceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TypeMaterialController;
+use App\Http\Controllers\Auth\AuthController;
 
-//DASHBOARD
-Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/dashboard', [DashboardController::class, 'index']);
+Route::middleware('guest')->group(function () {
+    Route::get('login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('login', [AuthController::class, 'login']);
+});
 
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
-// MATERIA PRIMA
-Route::get('raw-materials/inventory/entry', [RawMaterialController::class, 'createEntry'])->name('raw-materials.create-entry');
-Route::post('raw-materials/inventory/entry', [RawMaterialController::class, 'storeEntry'])->name('raw-materials.store-entry');
-Route::get('/materia-prima', [RawMaterialController::class, 'index'])->name('raw-materials.index');
-Route::get('raw-materials/create', [RawMaterialController::class, 'create'])->name('raw-materials.create');
-Route::post('raw-materials', [RawMaterialController::class, 'store'])->name('raw-materials.store');
-Route::get('raw-materials/{id}/edit', [RawMaterialController::class, 'edit'])->name('raw-materials.edit');
-Route::put('raw-materials/{id}', [RawMaterialController::class, 'update'])->name('raw-materials.update');
-Route::delete('raw-materials/{id}', [RawMaterialController::class, 'destroy'])->name('raw-materials.destroy');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index']);
 
+    Route::get('raw-materials/inventory/entry', [RawMaterialController::class, 'createEntry'])->name('raw-materials.create-entry');
+    Route::post('raw-materials/inventory/entry', [RawMaterialController::class, 'storeEntry'])->name('raw-materials.store-entry');
+    Route::get('/materia-prima', [RawMaterialController::class, 'index'])->name('raw-materials.index');
+    Route::get('raw-materials/create', [RawMaterialController::class, 'create'])->name('raw-materials.create');
+    Route::post('raw-materials', [RawMaterialController::class, 'store'])->name('raw-materials.store');
+    Route::get('raw-materials/{id}/edit', [RawMaterialController::class, 'edit'])->name('raw-materials.edit');
+    Route::put('raw-materials/{id}', [RawMaterialController::class, 'update'])->name('raw-materials.update');
+    Route::delete('raw-materials/{id}', [RawMaterialController::class, 'destroy'])->name('raw-materials.destroy');
 
-// PRODUCTOS
-Route::get('products', [ProductController::class, 'index'])->name('products.index');
-Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
-Route::post('products', [ProductController::class, 'store'])->name('products.store');
+    Route::get('products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
+    Route::post('products', [ProductController::class, 'store'])->name('products.store');
 
+    Route::get('inventory/movements', [InventoryMovementController::class, 'index'])->name('inventory.movements.index');
+    Route::get('inventory/movements/create', [InventoryMovementController::class, 'create'])->name('inventory.movements.create');
+    Route::post('inventory/movements', [InventoryMovementController::class, 'store'])->name('inventory.movements.store');
+    Route::post('inventory/movements/{id}/annul', [InventoryMovementController::class, 'annul'])->name('inventory.movements.annul');
 
-// INVENTARIO / MOVIMIENTOS
-Route::get('inventory/movements', [InventoryMovementController::class, 'index'])->name('inventory.movements.index');
-Route::get('inventory/movements/create', [InventoryMovementController::class, 'create'])->name('inventory.movements.create');
-Route::post('inventory/movements', [InventoryMovementController::class, 'store'])->name('inventory.movements.store');
-Route::post('inventory/movements/{id}/annul', [InventoryMovementController::class, 'annul'])->name('inventory.movements.annul');
+    Route::get('machines', [MachineController::class, 'index'])->name('machines.index');
+    Route::get('machines/create', [MachineController::class, 'create'])->name('machines.create');
+    Route::post('machines', [MachineController::class, 'store'])->name('machines.store');
+    Route::patch('machines/{id}/status', [MachineController::class, 'changeStatus'])->name('machines.status');
+    Route::get('machines/{id}/edit', [MachineController::class, 'edit'])->name('machines.edit');
+    Route::put('machines/{id}', [MachineController::class, 'update'])->name('machines.update');
+    Route::delete('machines/{id}', [MachineController::class, 'destroy'])->name('machines.destroy');
 
+    Route::get('maintenances', [MachineMaintenanceController::class, 'index'])->name('maintenances.index');
+    Route::get('maintenances/create', [MachineMaintenanceController::class, 'create'])->name('maintenances.create');
+    Route::post('maintenances', [MachineMaintenanceController::class, 'store'])->name('maintenances.store');
 
-// MAQUINAS
-Route::get('machines', [MachineController::class, 'index'])->name('machines.index');
-Route::get('machines/create', [MachineController::class, 'create'])->name('machines.create');
-Route::post('machines', [MachineController::class, 'store'])->name('machines.store');
-Route::patch('machines/{id}/status', [MachineController::class, 'changeStatus'])->name('machines.status');
-Route::get('machines/{id}/edit', [MachineController::class, 'edit'])->name('machines.edit');
-Route::put('machines/{id}', [MachineController::class, 'update'])->name('machines.update');
-Route::delete('machines/{id}', [MachineController::class, 'destroy'])->name('machines.destroy');
+    Route::patch('type-materials/{id}/restore', [TypeMaterialController::class, 'restore'])->name('type-materials.restore');
+    Route::delete('type-materials/{id}/force-delete', [TypeMaterialController::class, 'forceDelete'])->name('type-materials.force-delete');
 
-
-//MANTENIMIENTOS
-
-Route::get('maintenances', [MachineMaintenanceController::class, 'index'])->name('maintenances.index');
-Route::get('maintenances/create', [MachineMaintenanceController::class, 'create'])->name('maintenances.create');
-Route::post('maintenances', [MachineMaintenanceController::class, 'store'])->name('maintenances.store');
-
-//REGISTRO DE TIPOS DE MATERIALES
-
-Route::patch('type-materials/{id}/restore', [TypeMaterialController::class, 'restore'])->name('type-materials.restore');
-Route::delete('type-materials/{id}/force-delete', [TypeMaterialController::class, 'forceDelete'])->name('type-materials.force-delete');
-
-// Recurso CRUD estándar (index, create, store, edit, update, destroy)
-Route::resource('type-materials', TypeMaterialController::class)->except(['show']);
-
-
-//AMEN
+    Route::resource('type-materials', TypeMaterialController::class)->except(['show']);
+});

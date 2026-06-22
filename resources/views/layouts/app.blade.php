@@ -28,7 +28,6 @@
         }
         .pulse-dot { animation: pulse-dot 2.5s ease-in-out infinite; }
 
-        /* Estado activo del nav */
         .nav-active {
             background: rgba(99, 102, 241, 0.15);
             color: #A5B4FC;
@@ -37,13 +36,11 @@
         .nav-active svg { color: #818CF8; }
     </style>
 </head>
-{{-- Declaramos el estado global de la barra lateral en el body usando Alpine.js --}}
 <body x-data="{ sidebarOpen: true }" class="bg-slate-50 font-sans text-slate-900 antialiased overflow-x-hidden">
 
     <div class="flex min-h-screen relative">
 
         {{-- ═══════════════════ SIDEBAR CON ANIMACIÓN ═══════════════════ --}}
-        {{-- Usamos x-show para el render dinámico y transformaciones de Tailwind para la transición en X --}}
         <aside 
             x-show="sidebarOpen"
             x-transition:enter="transition ease-out duration-300"
@@ -58,9 +55,7 @@
             <div class="px-5 py-4 border-b border-slate-700/50">
                 <div class="flex items-center gap-3">
                     <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-500/40 flex-shrink-0">
-                        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                        </svg>
+                      <img src='{{ asset('Cosmico.ico') }}'>
                     </div>
                     <div>
                         <p class="text-sm font-semibold text-white">SoftJAS</p>
@@ -135,21 +130,52 @@
                 </a>
             </nav>
 
+            {{-- COMPONENTE DINÁMICO DE USUARIO LOGUEADO --}}
+            @if(auth()->check())
+                <div class="px-4 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-col gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">
+                            <span class="text-xs font-semibold text-indigo-300 uppercase">
+                                {{ substr(auth()->user()->name, 0, 2) }}
+                            </span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold text-slate-200 truncate">{{ auth()->user()->name }}</p>
+                            <p class="text-[11px] text-slate-500 font-data truncate mt-0.5">{{ auth()->user()->email }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between mt-1 pt-1.5 border-t border-slate-800/60">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 pulse-dot"></span>
+                            <span class="text-[10px] uppercase font-medium tracking-wider text-slate-400">Sesión Activa</span>
+                        </div>
+                        <form action="{{ route('logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="text-[11px] text-slate-400 hover:text-red-400 transition-colors cursor-pointer font-medium flex items-center gap-1">
+                                Salir
+                                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             {{-- Footer --}}
-            <div class="px-4 py-3 border-t border-slate-700/50">
-                <p class="text-xs text-slate-600 font-data text-center">v1.0 · {{ now()->format('Y') }}</p>
+            <div class="px-4 py-2 border-t border-slate-800/80">
+                <p class="text-[10px] text-slate-600 font-data text-center">v1.0 · {{ now()->format('Y') }}</p>
             </div>
         </aside>
 
         {{-- ═══════════════════ MAIN CONTENT CONTROLLER ══════════════════ --}}
-        {{-- Enlazamos el padding-left (`pl-64`) de forma reactiva a la visibilidad del Aside --}}
         <div class="flex-1 flex flex-col min-w-0 transition-all duration-300"
              :class="sidebarOpen ? 'pl-64' : 'pl-0'">
 
             {{-- Header Fijo superior --}}
             <header class="bg-white border-b border-slate-200 h-14 flex items-center justify-between px-6 sticky top-0 z-10">
                 <div class="flex items-center gap-3.5">
-                    {{-- Botón Hambuguesa con animación e interacción --}}
                     <button @click="sidebarOpen = !sidebarOpen" 
                             class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-all focus:outline-none cursor-pointer"
                             title="Alternar barra lateral">
@@ -188,7 +214,7 @@
                     </div>
                 @endif
 
-                @if($errors->any())
+                @if($errors->any() && !request()->routeIs('login'))
                     <div class="mb-6 flex items-start gap-3 px-4 py-3 bg-red-50 border border-red-200 text-red-800 rounded-xl">
                         <div class="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0 mt-0.5">
                             <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>

@@ -18,7 +18,7 @@ class ProductService
         return Product::create([
             'name' => $data['name'],
             'specification' => $data['specification'],
-            'stock_bultos' => 0, // Inicia en cero, se alimenta de los movimientos de inventario
+            'stock_bultos' => 0, 
             'notes' => $data['notes'] ?? null,
         ]);
     }

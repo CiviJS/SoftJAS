@@ -13,7 +13,7 @@ class Machine extends Model
 {
     use HasFactory, SoftDeletes;
 
-    // 1. Cambiamos 'date' por 'datetime' para obligar a Laravel a devolver una instancia pura de Carbon
+   
     protected $casts = [
         'maintenance_frequency_days' => 'integer',
         'Oil_Change_frecuency_days' => 'integer',
@@ -34,29 +34,22 @@ class Machine extends Model
         'brand'
     ];
 
-    /**
-     * Días restantes para el próximo mantenimiento mecánico general.
-     */
+ 
     public function getDaysUntilNextMaintenanceAttribute(): ?int
     {
         if (!$this->last_maintenance_at || !$this->maintenance_frequency_days) {
             return null;
         }
 
-        // Sintaxis limpia: Creamos una instancia Carbon a partir de la fecha casteada para poder usar addDays() de forma segura
+      
         $proximo = Carbon::instance($this->last_maintenance_at)->addDays($this->maintenance_frequency_days)->startOfDay();
         $hoy = Carbon::now()->startOfDay();
 
-        // Retorna la diferencia con signo de forma matemática pura
+      
         return (int) $hoy->diffInDays($proximo, false);
     }
 
-    /**
-     * Días restantes para el próximo cambio de aceite de la extrusora.
-     */
-    /**
-     * Semáforo de estado para el mantenimiento general.
-     */
+
     public function getMaintenanceStatusAttribute(): string
     {
         if (!$this->maintenance_frequency_days) {
@@ -75,7 +68,7 @@ class Machine extends Model
 
         return 'al_dia';
     }
-    // 1. Obtener los días restantes para el aceite
+  
     public function getDaysUntilChangeOilAttribute(): ?int
     {
         if (!$this->last_OilChange_at)
@@ -87,11 +80,11 @@ class Machine extends Model
         return (int) now()->startOfDay()->diffInDays($proximo, false);
     }
 
-    // 2. Determinar el estado para los estilos del Badge
+ 
     public function getOilStatusAttribute(): string
     {
         if (!$this->last_OilChange_at)
-            return 'vencido'; // Forzar revisión inicial
+            return 'vencido'; 
 
         $dias = $this->days_until_change_oil;
 

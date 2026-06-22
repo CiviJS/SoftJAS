@@ -30,20 +30,17 @@ class MachineController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-       
         $validated = $request->validate([
-            'name'                       => 'required|string|max:255',
-            'brand'                      => 'required|string|max:255', 
-            'model'                      => 'nullable|string|max:255',
-            'screw_diameter_mm'          => 'nullable|numeric|min:0.01',
-            'screw_ratio'                => 'nullable|string|max:255',
-            'status'                     => 'required|in:activa,mantenimiento,inactiva',
+            'name' => 'required|string|max:255',
+            'brand' => 'required|string|max:255', 
+            'model' => 'nullable|string|max:255',
+            'screw_diameter_mm' => 'nullable|numeric|min:0.01',
+            'screw_ratio' => 'nullable|string|max:255',
+            'status' => 'required|in:activa,mantenimiento,inactiva',
             'maintenance_frequency_days' => 'required|integer|min:1',
-            
-            // Atributos del semáforo de aceite y fechas iniciales opcionales
-            'Oil_Change_frecuency_days'  => 'required|integer|min:1',  
-            'last_maintenance_at'        => 'nullable|date',          
-            'last_OilChange_at'          => 'nullable|date',           
+            'Oil_Change_frecuency_days' => 'required|integer|min:1',  
+            'last_maintenance_at' => 'nullable|date',          
+            'last_OilChange_at' => 'nullable|date',           
         ]);
 
         try {
@@ -57,20 +54,17 @@ class MachineController extends Controller
 
     public function update(Request $request, int $id): RedirectResponse
     {
-   
         $validated = $request->validate([
-            'name'                       => 'required|string|max:255',
-            'brand'                      => 'required|string|max:255', 
-            'model'                      => 'nullable|string|max:255',
-            'screw_diameter_mm'          => 'nullable|numeric|min:0.01',
-            'screw_ratio'                => 'nullable|string|max:255',
-            'status'                     => 'required|in:activa,mantenimiento,inactiva',
+            'name' => 'required|string|max:255',
+            'brand' => 'required|string|max:255', 
+            'model' => 'nullable|string|max:255',
+            'screw_diameter_mm' => 'nullable|numeric|min:0.01',
+            'screw_ratio' => 'nullable|string|max:255',
+            'status' => 'required|in:activa,mantenimiento,inactiva',
             'maintenance_frequency_days' => 'required|integer|min:1',
-            
-           
-            'Oil_Change_frecuency_days'  => 'required|integer|min:1',
-            'last_maintenance_at'        => 'nullable|date',
-            'last_OilChange_at'          => 'nullable|date',
+            'Oil_Change_frecuency_days' => 'required|integer|min:1',
+            'last_maintenance_at' => 'nullable|date',
+            'last_OilChange_at' => 'nullable|date',
         ]);
 
         try {
@@ -95,7 +89,6 @@ class MachineController extends Controller
         }
     }
 
-   
     public function edit(int $id): View
     {
         $machine = $this->machineService->getMachineById($id);
@@ -107,9 +100,6 @@ class MachineController extends Controller
         return view('machines.edit', compact('machine', 'maintenances'));
     }
 
-    /**
-     * Eliminar la máquina del sistema.
-     */
     public function destroy(int $id): RedirectResponse
     {
         try {

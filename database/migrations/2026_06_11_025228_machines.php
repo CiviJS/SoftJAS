@@ -15,18 +15,18 @@ return new class extends Migration
             $table->id();
             $table->string('name'); // Ej: EXTRUSORA 1, EXTRUSORA 2
             $table->string('model')->nullable(); // Ej: TSJ-60
-            $table->string('brand');
-            
-            // Clasificación de maquinaria
+
+            $table->string('brand'); // Marca: hunday o lo que sea la extrusora
+        
             $table->string('type')->default('extrusora'); 
             
             $table->decimal('screw_diameter_mm', 8, 2)->nullable(); 
             $table->string('screw_ratio')->nullable(); 
             $table->integer('maintenance_frequency_days')->default(180); 
+            $table->integer('Oil_Change_frecuency_days')->default(180); 
             $table->date('last_OilChange_at')->nullable(); 
             $table->date('last_maintenance_at')->nullable(); 
             
-            // Estado operativo actual de la máquina
             $table->enum('status', ['activa', 'mantenimiento', 'inactiva'])->default('activa');
             
             $table->timestamps();
@@ -34,9 +34,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('machines');

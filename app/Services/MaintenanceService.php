@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Models\MachineMaintenance;
+use App\Models\RawMaterial;
 use App\Models\Machine;
+use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use App\Events\OilWasChanged;
+
 class MaintenanceService
 {
     public function getHistory(): Collection
@@ -20,8 +23,17 @@ class MaintenanceService
     public function createMaintenance(array $data): MachineMaintenance
     {
         return DB::transaction(function () use ($data) {
+            $huboCambioAceite = filter_var($data['cambio_de_aceite'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-            // 1. Crear el registro histórico del mantenimiento técnico
+            if ($huboCambioAceite && !empty($data['raw_material_id'])) {
+                $oilMaterial = RawMaterial::findOrFail($data['raw_material_id']);
+                $unidadesGastadas = $data['unidades_aceite'] ?? 1;
+
+                if ($oilMaterial->unidades < $unidadesGastadas) {
+                    throw new Exception('Stock de ' . $oilMaterial->name . ' no es suficiente. Disponible: ' . $oilMaterial->unidades);
+                }
+            }
+
             $maintenance = MachineMaintenance::create([
                 'machine_id' => $data['machine_id'],
                 'maintenance_date' => $data['maintenance_date'],
@@ -30,30 +42,18 @@ class MaintenanceService
                 'responsible' => $data['responsible'] ?? 'Técnico de Planta',
             ]);
 
-            // 2. Traer la máquina para aplicar reglas operativas inmediatas
             $machine = Machine::findOrFail($data['machine_id']);
-
-            // 3. Regla de negocio de disponibilidad:
-            // Cualquier intervención técnica exitosa levanta el equipo a estado operativo
+            
             if (in_array($data['type'], ['Preventivo', 'Correctivo', 'Calibracion'])) {
                 $machine->update([
                     'status' => 'activa',
-                    // ¡OJO AQUÍ! Sincronizamos la fecha base del semáforo general de inmediato
                     'last_maintenance_at' => $data['maintenance_date']
                 ]);
-
-                // (Opcional) Si quieres llevar el desacoplamiento al extremo, podrías disparar:
-                // event(new MachineWasMaintained($maintenance));
             }
 
-            // 4. Tu brillante decisión: Arquitectura basada en eventos para sub-procesos específicos
-            $huboCambioAceite = filter_var($data['cambio_de_aceite'] ?? false, FILTER_VALIDATE_BOOLEAN);
-
             if ($huboCambioAceite) {
-                // Capturas lo que seleccionó el usuario en el formulario
                 $materialId = $data['raw_material_id'] ?? null;
                 $unidadesGastadas = $data['unidades_aceite'] ?? 1; 
-
                 event(new OilWasChanged($maintenance, $materialId, $unidadesGastadas));
             }
 

@@ -19,6 +19,23 @@
     </a>
 </div>
 
+{{-- Banner de alertas globales por si falla la validación en el servidor --}}
+@if ($errors->any())
+    <div class="mb-5 p-4 bg-red-50 border-l-4 border-red-500 rounded-xl flex items-start gap-3">
+        <svg class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+        <div>
+            <h4 class="text-sm font-semibold text-red-800">Por favor corrige los siguientes errores:</h4>
+            <ul class="mt-1 list-disc list-inside text-xs text-red-700 space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+@endif
+
 <form action="{{ route('machines.store') }}" method="POST" class="space-y-5">
     @csrf
 
@@ -30,9 +47,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
             </div>
-            <h3 class="text-sm font-semibold text-slate-700">Identificación</h3>
+            <h3 class="text-sm font-semibold text-slate-700">Identificación y Clasificación</h3>
         </div>
-        <div class="p-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
 
             <div>
                 <label for="name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
@@ -62,6 +79,21 @@
                        placeholder="Ej: TSJ-60"
                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('model') border-red-300 @enderror">
                 @error('model')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+            </div>
+
+            {{-- AGREGADO: Campo 'type' para que coincida con el controlador, la migración y los seeders --}}
+            <div>
+                <label for="type" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+                    Tipo de Maquinaria <span class="text-red-400 normal-case font-normal">*</span>
+                </label>
+                <select name="type" id="type" required
+                        class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('type') border-red-300 @enderror">
+                    <option value="extrusora" {{ old('type') == 'extrusora' ? 'selected' : '' }}>Extrusora</option>
+                    <option value="molino" {{ old('type') == 'molino' ? 'selected' : '' }}>Molino</option>
+                    <option value="mezcladora" {{ old('type') == 'mezcladora' ? 'selected' : '' }}>Mezcladora</option>
+                    <option value="sopladora" {{ old('type') == 'sopladora' ? 'selected' : '' }}>Sopladora</option>
+                </select>
+                @error('type')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
             </div>
 
         </div>

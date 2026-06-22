@@ -5,6 +5,8 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Observers\MachineMaintenanceObserver;
 use App\Models\MachineMaintenance;
+use Illuminate\Support\Facades\URL;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -20,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+      if (config('app.env') === 'production') {
+            URL::forceScheme('https');
+        }
       MachineMaintenance::observe(MachineMaintenanceObserver::class);
     }
 }

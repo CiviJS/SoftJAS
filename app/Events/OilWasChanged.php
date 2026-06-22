@@ -10,7 +10,7 @@ class OilWasChanged
 {
     use Dispatchable, SerializesModels;
 
-    // 🚨 TIENE QUE SER PUBLIC para que el Listener la pueda ver
+    // TIENE QUE SER PUBLIC para que el Listener la pueda ver
     public MachineMaintenance $maintenance;
     public ?int $materialId;
     public int $unidades;

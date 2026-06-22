@@ -9,10 +9,15 @@ class MachineFactory extends Factory
 {
     protected $model = Machine::class;
 
+    protected static $sequence = 1;
+
     public function definition(): array
     {
+       
+        $currentNumber = self::$sequence++;
+
         return [
-            'name' => 'EXTRUSORA ' . $this->faker->unique()->numberBetween(1, 100),
+            'name' => 'EXTRUSORA ' . $currentNumber,
             'model' => 'TSJ-60',
             'brand' => 'Schneider Electric',
             'type' => 'extrusora',

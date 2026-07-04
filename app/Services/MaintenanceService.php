@@ -30,7 +30,7 @@ class MaintenanceService
                 $unidadesGastadas = $data['unidades_aceite'] ?? 1;
 
                 if ($oilMaterial->unidades < $unidadesGastadas) {
-                    throw new Exception('Stock de ' . $oilMaterial->name . ' no es suficiente. Disponible: ' . $oilMaterial->unidades);
+                    throw new Exception('Stock de ' . $oilMaterial->name . ' no es suficiente. Disponible: cfff ' . $oilMaterial->unidades);
                 }
             }
 

@@ -15,7 +15,7 @@ Antes de iniciar la instalación, asegúrate de contar con el entorno configurad
 
 ---
 
-## Instalación y Configuración
+## Instalación y Configuración (local)
 
 
 ```bash
@@ -39,6 +39,7 @@ php artisan key:generate
 
 # 7. Ejecutar las migraciones y seeders de la base de datos
 php artisan migrate --seed
+
 
 
 
@@ -100,3 +101,7 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+
+### SOftJAS V_1.2 

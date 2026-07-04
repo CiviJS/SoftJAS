@@ -7,193 +7,144 @@ use App\Models\RawMaterial;
 use App\Models\InventoryMovement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Log;
 use Exception;
 
 class InventoryMovementService
 {
     public function getHistory(): Collection
     {
-        return InventoryMovement::with(['rawMaterial', 'product'])
+        return InventoryMovement::with(['movable'])
             ->orderBy('movement_date', 'desc')
             ->orderBy('created_at', 'desc')
             ->get();
     }
 
-    public function registerMovement(array $data): InventoryMovement
-    {
-        return DB::transaction(function () use ($data) {
-            $type = $data['type'];
+public function registerMovement(array $data): InventoryMovement
+{
+    return DB::transaction(function () use ($data) {
+       
+        $type = $data['type'];
+        $model = null; 
+        Log::info("Registrando movimiento de inventario: tipo={$type}, data=" . json_encode($data));
 
+        if (in_array($type, ['entrada_mp', 'salida_mp', 'salida_mantenimiento'])) {
+            
+            $model = RawMaterial::findOrFail($data['id']);
+            
             if ($type === 'entrada_mp') {
-                $material = RawMaterial::findOrFail($data['raw_material_id']);
-                $unidadesEntrada = $data['cantidad'];
-                $volumenIndividual = $data['volumen_unitario'] ?? $material->volumen_unitario;
-                
-                if ($material->unit_type === 'ml' || ($data['unit_type'] ?? '') === 'ml') {
-                    $netoOperado = ($unidadesEntrada * $volumenIndividual) / 1000;
-                } else {
-                    $netoOperado = $unidadesEntrada * $volumenIndividual;
-                }
+                $unidades = $data['quantity'];
+                $volumenIndividual = $model->volumen_unitario;
+                $neto = ($model->unit_type === 'ml' || ($data['unit_type'] ?? '') === 'ml') 
+                        ? ($unidades * $volumenIndividual) / 1000 
+                        : ($unidades * $volumenIndividual);
+                $model->increment('unidades', $unidades);
+                $model->increment('stock_total', $neto);
+            } else {
+                $unidades = $data['quantity'] ?? 0;
+                $neto = $data['volumen_unitario'] ?? ($unidades * $model->volumen_unitario);
 
-                $material->increment('unidades', $unidadesEntrada);
-                $material->increment('stock_total', $netoOperado);
-                $material->save();
+                if ($model->unidades < $unidades || $model->stock_total < $neto) {
+                    throw new Exception("Stock insuficiente para {$model->name}.");
+                }
+                $model->decrement('unidades', $unidades);
+                $model->decrement('stock_total', $neto);
             }
-
-            elseif ($type === 'salida_mp') {
-                $material = RawMaterial::findOrFail($data['raw_material_id']);
-                $unidadesSalida = $data['cantidad'];
-
-                if ($material->unidades < $unidadesSalida) {
-                    throw new Exception("Stock insuficiente de empaques para {$material->name}. Disponibles: {$material->unidades} uds.");
+        } elseif (in_array($type, ['entrada_pt', 'salida_pt'])) {
+            $model = Product::findOrFail($data['id']);
+            
+            if ($type === 'entrada_pt') {
+                $model->increment('stock_bultos', $data['quantity']);
+            } else {
+                if ($model->stock_bultos < $data['quantity']) {
+                    throw new Exception("Stock insuficiente de {$model->name}.");
                 }
-
-                $netoOperado = $unidadesSalida * $material->volumen_unitario;
-
-                if ($material->stock_total < $netoOperado) {
-                    throw new Exception("Masa/Volumen neto insuficiente para {$material->name}.");
-                }
-
-                $material->decrement('unidades', $unidadesSalida);
-                $material->decrement('stock_total', $netoOperado);
-                $material->save();
+                Log::info("movimiento consumo de producto de materia prima: {$model->name} se va consumir {$data['quantity']}");
+                $model->decrement('stock_bultos', $data['quantity']);
             }
+        }
 
-            elseif ($type === 'salida_mantenimiento') {
-                $material = RawMaterial::findOrFail($data['raw_material_id']);
-                $unidadesCompletasAGastar = $data['cantidad'] ?? 1;
-                $netoConsumido = $data['volumen_unitario'] ?? ($unidadesCompletasAGastar * $material->volumen_unitario);
+    
+        return $model->movements()->create([
+            'type' => $type,
+            'movable_type' => get_class($model),
+            'cantidad' => $data['quantity'] ?? 0,
+            'volumen_unitario' => $data['volumen_unitario'] ?? ($model->volumen_unitario ?? 0),
+            'destination_or_source' => $data['destination_or_source'],
+            'responsible_user' => $data['responsible_user'] ?? 'Supervisor de Planta',
+            'notes' => $data['notes'] ?? null,
+            'movement_date' => $data['movement_date'] ?? now()->format('Y-m-d'),
+        ]);
+    });
+}
 
-                if ($material->stock_total < $netoConsumido) {
-                    throw new Exception("Fluido insuficiente para el mantenimiento de {$material->name}. Disponible: {$material->stock_total}");
-                }
-
-                if ($material->unidades < $unidadesCompletasAGastar) {
-                    throw new Exception("No hay suficientes envases físicos para descontar.");
-                }
-
-                $material->decrement('stock_total', $netoConsumido);
-                $material->decrement('unidades', $unidadesCompletasAGastar);
-                $material->save();
-            }
-
-            elseif ($type === 'entrada_pt') {
-                $product = Product::findOrFail($data['product_id']);
-                $product->increment('stock_bultos', $data['cantidad']);
-            }
-
-            elseif ($type === 'salida_pt') {
-                $product = Product::findOrFail($data['product_id']);
-
-                if ($product->stock_bultos < $data['cantidad']) {
-                    throw new Exception("No hay suficiente stock en bultos para despachar {$product->name}. Disponible: {$product->stock_bultos} blt.");
-                }
-
-                $product->decrement('stock_bultos', $data['cantidad']);
-            }
-
-            return InventoryMovement::create([
-                'type' => $type,
-                'raw_material_id' => $data['raw_material_id'] ?? null,
-                'product_id' => $data['product_id'] ?? null,
-                'volumen_unitario' => $data['volumen_unitario'] ?? ($material->volumen_unitario ?? null),
-                'cantidad' => $data['cantidad'] ?? 0,
-                'destination_or_source' => $data['destination_or_source'],
-                'responsible_user' => $data['responsible_user'] ?? 'Supervisor de Planta',
-                'notes' => $data['notes'] ?? null,
-                'movement_date' => $data['movement_date'] ?? now()->format('Y-m-d'),
-                'is_annuled' => false,
-            ]);
-        });
-    }
-
-    public function annulMovement(int $id): InventoryMovement
+    public function annulMovement(int $id): bool
     {
-        return DB::transaction(function () use ($id) {
-            $originalMovement = InventoryMovement::findOrFail($id);
-
-            if ($originalMovement->is_annuled) {
+        DB::transaction(function () use ($id) {
+            $originalMovement = InventoryMovement::find($id);
+            if (!$originalMovement || !$originalMovement->getStatus()) {
                 throw new Exception("Este movimiento ya fue anulado previamente.");
             }
 
-            $inverseType = null;
-            $destinationOrSource = "Anulación de Movimiento #" . $originalMovement->id;
 
             if ($originalMovement->type === 'entrada_mp') {
                 $inverseType = 'salida_mp';
-                $material = RawMaterial::findOrFail($originalMovement->raw_material_id);
-                
+                $material = RawMaterial::findOrFail($originalMovement->movable_id);
                 $unidadesRevertir = $originalMovement->cantidad;
+
                 $netoRevertir = $unidadesRevertir * $originalMovement->volumen_unitario;
 
                 if ($material->unidades < $unidadesRevertir || $material->stock_total < $netoRevertir) {
                     throw new Exception("No se puede anular. El inventario real de {$material->name} quedaría en negativo.");
                 }
-
                 $material->decrement('unidades', $unidadesRevertir);
                 $material->decrement('stock_total', $netoRevertir);
                 $material->save();
-            } 
-            
-            elseif ($originalMovement->type === 'salida_mp') {
+            } elseif ($originalMovement->type === 'salida_mp') {
                 $inverseType = 'entrada_mp';
-                $material = RawMaterial::findOrFail($originalMovement->raw_material_id);
-                
+                $material = RawMaterial::findOrFail($originalMovement->movable_id);
+
                 $unidadesDevolver = $originalMovement->cantidad;
                 $netoDevolver = $unidadesDevolver * $originalMovement->volumen_unitario;
 
                 $material->increment('unidades', $unidadesDevolver);
                 $material->increment('stock_total', $netoDevolver);
                 $material->save();
-            } 
-            
-            elseif ($originalMovement->type === 'salida_mantenimiento') {
+
+            } elseif ($originalMovement->type === 'salida_mantenimiento') {
                 $inverseType = 'entrada_mp';
-                $material = RawMaterial::findOrFail($originalMovement->raw_material_id);
-                
-                $netoADevolver = $originalMovement->cantidad > 0 
-                    ? $originalMovement->cantidad * $originalMovement->volumen_unitario 
+                $material = RawMaterial::findOrFail($originalMovement->movable_id);
+
+                $netoADevolver = $originalMovement->cantidad > 0
+                    ? $originalMovement->cantidad * $originalMovement->volumen_unitario
                     : $originalMovement->volumen_unitario;
 
                 $material->increment('stock_total', $netoADevolver);
-                
+
                 if ($originalMovement->cantidad > 0) {
                     $material->increment('unidades', $originalMovement->cantidad);
                 }
-                
+
                 $material->save();
-            }
-            
-            elseif ($originalMovement->type === 'entrada_pt') {
+                Log::info("Movimiento anulado: tipo={$inverseType}, material={$material->name}");
+
+            } elseif ($originalMovement->type === 'entrada_pt') {
                 $inverseType = 'salida_pt';
-                $product = Product::findOrFail($originalMovement->product_id);
+
+                $product = Product::findOrFail($originalMovement->movable_id);
 
                 if ($product->stock_bultos < $originalMovement->cantidad) {
                     throw new Exception("No se puede anular. Ya se despacharon bultos de {$product->name}.");
                 }
                 $product->decrement('stock_bultos', $originalMovement->cantidad);
-            } 
-            
-            elseif ($originalMovement->type === 'salida_pt') {
+            } elseif ($originalMovement->type === 'salida_pt') {
                 $inverseType = 'entrada_pt';
-                $product = Product::findOrFail($originalMovement->product_id);
+                $product = Product::findOrFail($originalMovement->movable_id);
                 $product->increment('stock_bultos', $originalMovement->cantidad);
             }
-
-            $originalMovement->update(['is_annuled' => true]);
-
-            return InventoryMovement::create([
-                'type' => $inverseType,
-                'raw_material_id' => $originalMovement->raw_material_id,
-                'product_id' => $originalMovement->product_id,
-                'volumen_unitario' => $originalMovement->volumen_unitario,
-                'cantidad' => $originalMovement->cantidad,
-                'destination_or_source' => $destinationOrSource,
-                'responsible_user' => 'Supervisor de Planta',
-                'notes' => 'Contra-asentamiento automático por anulación del folio #' . $originalMovement->id,
-                'movement_date' => now()->format('Y-m-d'),
-                'is_annuled' => false,
-            ]);
+            $originalMovement->delete();
+            return true;
         });
+        return true;
     }
 }

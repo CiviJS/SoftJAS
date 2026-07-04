@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 class RawMaterial extends Model
 {
     use HasFactory;
@@ -41,15 +41,8 @@ class RawMaterial extends Model
         return $this->belongsTo(TypeMaterial::class, 'type_material_id');
     }
 
-    public function movements(): HasMany
+    public function movements(): MorphMany
     {
-        return $this->hasMany(InventoryMovement::class, 'raw_material_id');
-    }
-
-    public function maintenances(): BelongsToMany
-    {
-        return $this->belongsToMany(MachineMaintenance::class, 'maintenance_raw_material', 'raw_material_id', 'machine_maintenance_id')
-            ->withPivot('cantidad_usada')
-            ->withTimestamps();
+        return $this->morphMany(InventoryMovement::class, 'movable');
     }
 }

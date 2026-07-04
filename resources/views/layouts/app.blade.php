@@ -214,7 +214,13 @@
                     </div>
                 @endif
 
-                @if($errors->any() && !request()->routeIs('login'))
+                @php
+                    $showErrors = false;
+                    if (isset($errors) && $errors instanceof \Illuminate\Support\ViewErrorBag) {
+                        $showErrors = $errors->any();
+                    }
+                @endphp
+                @if($showErrors && !request()->routeIs('login'))
                     <div class="mb-6 flex items-start gap-3 px-4 py-3 bg-red-50 border border-red-200 text-red-800 rounded-xl">
                         <div class="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center flex-shrink-0 mt-0.5">
                             <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>

@@ -83,14 +83,14 @@
                             Cantidad de Envases <span class="text-red-400 normal-case font-normal">*</span>
                         </label>
                         <div class="relative rounded-lg shadow-sm">
-                            <input type="number" name="unidades" id="unidades" required min="1"
-                                value="{{ old('unidades') }}" placeholder="Ej: 10"
-                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('unidades') border-red-300 bg-red-50/50 @enderror">
+                            <input type="number" name="quantity" id="quantity" required min="1"
+                                value="{{ old('quantity') }}" placeholder="Ej: 10"
+                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('quantity') border-red-300 bg-red-50/50 @enderror">
                             <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
                                 <span id="badge_cantidad" class="text-xs font-semibold text-slate-400 uppercase">uds</span>
                             </div>
                         </div>
-                        @error('unidades')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+                        @error('quantity')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
                     </div>
 
                     {{-- Volumen o Contenido Unitario Individual --}}

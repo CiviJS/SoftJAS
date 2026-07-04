@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('type_materials', function (Blueprint $table) {
         $table->id();
-        $table->string('name')->unique(); // "Madera", "Materia Prima", "Lubricante"
-        $table->string('slug')->unique(); // "madera", "materia-prima", "lubricante"
+        $table->string('name')->unique(); 
+        $table->string('slug')->unique(); 
         $table->string('description')->nullable();
         $table->timestamps();
         $table->softDeletes(); 

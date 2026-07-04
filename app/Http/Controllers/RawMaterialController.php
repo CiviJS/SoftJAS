@@ -9,18 +9,20 @@ use App\Models\RawMaterial;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
-
+use App\Services\InventoryMovementService;
 class RawMaterialController extends Controller
 {
     protected $rawMaterialService;
     protected $typeMaterialService; 
-
+    protected $movementService;
 
     public function __construct(
         RawMaterialService $rawMaterialService,
+        InventoryMovementService $movementService,
         TypeMaterialService $typeMaterialService 
     ) {
         $this->rawMaterialService = $rawMaterialService;
+        $this->movementService = $movementService;
         $this->typeMaterialService = $typeMaterialService;
     }
 
@@ -56,13 +58,20 @@ class RawMaterialController extends Controller
     {
         $validated = $request->validate([
             'raw_material_id' => 'required|exists:raw_materials,id',
-            'unidades' => 'required|integer|min:1',
+            'quantity' => 'required|integer|min:1',
             'destination_or_source' => 'required|string|max:255',
             'movement_date' => 'required|date',
             'notes' => 'nullable|string',
         ]);
 
-        $this->rawMaterialService->registerEntry($validated);
+        $this->movementService->registerMovement([
+            'type' => 'entrada_mp',
+            'id' => $validated['raw_material_id'],
+            'quantity' => $validated['quantity'],
+            'destination_or_source' => $validated['destination_or_source'],
+            'movement_date' => $validated['movement_date'],
+            'notes' => $validated['notes'] ?? null,
+        ]);
 
         return redirect()->route('raw-materials.index')
             ->with('success', 'El ingreso de materia prima se procesó e incrementó el stock correctamente.');
@@ -72,7 +81,7 @@ class RawMaterialController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'type_material_id' => 'required|exists:type_materials,id', // <-- NUEVO: Validación de la FK
+            'type_material_id' => 'required|exists:type_materials,id',
             'name' => 'required|string|max:255',
             'brand' => 'nullable|string|max:255',
             'volumen_unitario' => 'required|numeric|min:0.01',
@@ -91,7 +100,7 @@ class RawMaterialController extends Controller
     {
         $material = $this->rawMaterialService->findMaterial($id);
         
-        // También pasamos las clasificaciones por si se requiere cambiar de tipo (ej: de Insumo a Madera)
+        // También pasamos las clasificaciones por si se requiere cambiar de tipo
         $typeMaterials = $this->typeMaterialService->getAllTypes();
 
         return view('raw_materials.edit', compact('material', 'typeMaterials'));
@@ -101,7 +110,7 @@ class RawMaterialController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $validated = $request->validate([
-            'type_material_id' => 'required|exists:type_materials,id', // <-- NUEVO: Validación de la FK
+            'type_material_id' => 'required|exists:type_materials,id',
             'name' => 'required|string|max:255',
             'brand' => 'nullable|string|max:255',
             'volumen_unitario' => 'required|numeric|min:0.01',

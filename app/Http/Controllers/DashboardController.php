@@ -15,24 +15,23 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        // 1. Métricas de Materia Prima (Totales Físicos Universales)
-        // stock_total almacena el neto (kg, l, ml) y unidades almacena los envases físicos (bultos, canecas)
+        // 1. Métricas de Materia Prima
         $mpStats = RawMaterial::select(
             DB::raw('SUM(stock_total) as total_neto'),
             DB::raw('SUM(unidades) as total_unidades')
         )->first();
 
+
         // 2. Alertas de Stock Crítico
-        // Compara las existencias en envases contra el umbral configurado en la ficha técnica
         $criticalMaterials = RawMaterial::whereRaw('unidades <= min_alert_unidades')
             ->orderBy('unidades', 'asc')
             ->get();
 
-        // 3. Métricas de Productos Terminados en Bodega
+        // 3. Métricas de Productos Terminados
         $totalPtBultos = Product::sum('stock_bultos');
 
-        // 4. Estado de la Maquinaria y Porcentaje de Disponibilidad
-        $machines = Machine::get(); // Traemos las máquinas para segmentar con lógica PHP
+        // 4. Estado de la Maquinaria
+        $machines = Machine::all(); 
         
         $totalMachines = $machines->count();
         $activeMachines = $machines->where('status', 'activa')->count();
@@ -43,8 +42,7 @@ class DashboardController extends Controller
             ? round(($activeMachines / $totalMachines) * 100, 1) 
             : 0;
 
-        // --- Semáforo inteligente para el Dashboard ---
-        // Filtramos sobre la colección en memoria usando los Accessors (Callbacks)
+        
         $maquinasVencidas = $machines->where('status', 'activa')->filter(function ($machine) {
             return $machine->maintenance_status === 'vencido';
         });
@@ -53,12 +51,16 @@ class DashboardController extends Controller
             return $machine->maintenance_status === 'proximo';
         });
 
-        // 5. Actividad de Movimientos de los Últimos 7 Días
+        // 5. Actividad de Movimientos (Últimos 7 días)
+        // Se utiliza el método getStatus() del modelo para verificar que no esté eliminado (soft delete)
         $recentMovementsCount = InventoryMovement::where('movement_date', '>=', Carbon::now()->subDays(7))
-            ->where('is_annuled', false)
+            ->get()
+            ->filter(function ($movement) {
+                return $movement->getStatus(); //no le pares bola a esto xd
+            })
             ->count();
 
-        // 6. Historial de Mantenimientos Recientes con su Máquina
+        // 6. Historial de Mantenimientos
         $recentMaintenances = MachineMaintenance::with('machine')
             ->orderBy('maintenance_date', 'desc')
             ->orderBy('created_at', 'desc')

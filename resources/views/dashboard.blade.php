@@ -14,10 +14,10 @@
                 <div class="space-y-1">
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Materia Prima Total</p>
                     <h3 class="text-2xl font-black text-slate-900 tracking-tight">
-                        {{ number_format($mpStats->total_kg ?? 0, 0, ',', '.') }} <span class="text-xs font-normal text-slate-500">KG</span>
+                        {{ number_format($mpStats->total_neto ?? 0, 2, ',', '.') }} <span class="text-xs font-normal text-slate-500">KG</span>
                     </h3>
                     <p class="text-xs text-indigo-600 font-medium">
-                        Equivalente a {{ number_format($mpStats->total_bultos ?? 0, 0, ',', '.') }} bultos
+                        {{ number_format($mpStats->total_unidades ?? 0, 0, ',', '.') }} unidades físicas registradas
                     </p>
                 </div>
                 <div class="p-3 bg-indigo-50 border border-indigo-100 rounded-xl text-indigo-500">
@@ -97,11 +97,11 @@
                         <div class="flex items-center justify-between p-3 bg-red-50/40 rounded-xl border border-red-100/60 transition hover:bg-red-50/70">
                             <div>
                                 <h4 class="text-xs font-bold text-slate-900 uppercase tracking-tight">{{ $material->name }}</h4>
-                                <p class="text-[11px] text-slate-400">Mínimo obligatorio: {{ $material->min_alert_bultos }} bultos</p>
+                                <p class="text-[11px] text-slate-400">Mínimo obligatorio: {{ $material->min_alert_unidades }} unidades</p>
                             </div>
                             <div class="text-right">
-                                <span class="text-sm font-black text-red-600">{{ $material->stock_bultos }}</span>
-                                <span class="text-[10px] text-slate-500 block font-medium">bultos</span>
+                                <span class="text-sm font-black text-red-600">{{ $material->unidades }}</span>
+                                <span class="text-[10px] text-slate-500 block font-medium">unidades</span>
                             </div>
                         </div>
                     @empty

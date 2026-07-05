@@ -32,7 +32,7 @@ class InventoryMovement extends Model
 
     public function movable()
     {
-        return $this->morphTo();
+        return $this->morphTo()->withTrashed();
     }
 
     public function getStatus(): bool

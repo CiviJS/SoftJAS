@@ -32,7 +32,7 @@
                 </svg>
                 Ficha Técnica
             </h3>
-            <form action="{{ route('raw-materials.destroy', $material->id) }}" method="POST" 
+            <form action="{{ route('raw-materials.delete', $material->id) }}" method="POST" 
                   onsubmit="return confirm('¿Está seguro de eliminar este material? Esta acción no se puede deshacer.');">
                 @csrf
                 @method('DELETE')

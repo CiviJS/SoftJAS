@@ -6,18 +6,18 @@ use App\Models\Product;
 use App\Models\RawMaterial;
 use App\Models\InventoryMovement;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use Exception;
 
 class InventoryMovementService
 {
-    public function getHistory(): Collection
+    public function getHistory(int $perPage = 10): LengthAwarePaginator
     {
-        return InventoryMovement::with(['movable'])
+        return InventoryMovement::withTrashed()->with(['movable'])
             ->orderBy('movement_date', 'desc')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate($perPage);
     }
 
 public function registerMovement(array $data): InventoryMovement

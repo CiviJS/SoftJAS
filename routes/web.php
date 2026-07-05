@@ -10,6 +10,14 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TypeMaterialController;
 use App\Http\Controllers\Auth\AuthController;
 
+
+// SOFT JAS OJO
+//lineas de mejoras futuras:
+//route bending model 
+//migrar el el movimiento de inventario a patron de eventos
+//cambiar los blueprint de destroy por delete en todas las vistas
+
+
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('login', [AuthController::class, 'login']);
@@ -28,7 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::post('raw-materials', [RawMaterialController::class, 'store'])->name('raw-materials.store');
     Route::get('raw-materials/{id}/edit', [RawMaterialController::class, 'edit'])->name('raw-materials.edit');
     Route::put('raw-materials/{id}', [RawMaterialController::class, 'update'])->name('raw-materials.update');
-    Route::delete('raw-materials/{id}', [RawMaterialController::class, 'destroy'])->name('raw-materials.destroy');
+    Route::delete('raw-materials/{id}', [RawMaterialController::class, 'destroy'])->name('raw-materials.delete'); //reemplazar todos por delete fase 2 
 
     Route::get('products', [ProductController::class, 'index'])->name('products.index');
     Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
@@ -50,6 +58,8 @@ Route::middleware('auth')->group(function () {
     Route::get('maintenances', [MachineMaintenanceController::class, 'index'])->name('maintenances.index');
     Route::get('maintenances/create', [MachineMaintenanceController::class, 'create'])->name('maintenances.create');
     Route::post('maintenances', [MachineMaintenanceController::class, 'store'])->name('maintenances.store');
+    
+
 
     Route::patch('type-materials/{id}/restore', [TypeMaterialController::class, 'restore'])->name('type-materials.restore');
     Route::delete('type-materials/{id}/force-delete', [TypeMaterialController::class, 'forceDelete'])->name('type-materials.force-delete');

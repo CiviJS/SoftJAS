@@ -55,7 +55,7 @@
         {{-- PASO 3: Cantidades y Detalles --}}
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-6 space-y-5">
             <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Cantidad (Bultos) <span class="text-red-400">*</span></label>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Cantidad<span class="text-red-400">*</span></label>
                 <input type="number" name="quantity" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg" placeholder="0">
             </div>
 

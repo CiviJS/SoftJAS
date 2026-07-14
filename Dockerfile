@@ -1,5 +1,6 @@
 FROM php:8.3-fpm-alpine AS builder
 
+# 1. Agregamos nodejs y npm a las dependencias de compilación
 RUN apk add --no-cache \
     libpng-dev \
     libxml2-dev \
@@ -8,7 +9,9 @@ RUN apk add --no-cache \
     unzip \
     git \
     bash \
-    postgresql-dev
+    postgresql-dev \
+    nodejs \
+    npm
 
 RUN docker-php-ext-install zip pdo pdo_pgsql
 
@@ -16,13 +19,23 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www
 
-COPY composer.json composer.lock ./
 
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
+COPY composer.json composer.lock package.json package-lock.json* ./
+
+
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist && npm install
+
 
 COPY . .
 
-RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
+
+RUN npm run build && composer dump-autoload --optimize --no-dev --classmap-authoritative
+
+
+
+
+
+
 
 FROM php:8.3-fpm-alpine
 
@@ -37,6 +50,7 @@ COPY --from=builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
 COPY --from=builder /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
 
 WORKDIR /var/www
+
 
 COPY --from=builder /var/www /var/www
 

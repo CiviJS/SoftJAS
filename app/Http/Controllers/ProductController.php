@@ -7,7 +7,7 @@ use App\Services\ProductService;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
-
+use App\Http\Requests\Product\ProductRequest;
 class ProductController extends Controller
 {
     protected $productService;
@@ -29,13 +29,9 @@ class ProductController extends Controller
         return view('products.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ProductRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'specification' => 'required|string|max:255', 
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         try {
             $this->productService->createProduct($validated);

@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes; 
-use Illuminate\Support\Str; // Importante importar la fachada Str
-
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str; 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 class TypeMaterial extends Model
 {
+    use HasFactory;
     use SoftDeletes;
     protected $table = 'type_materials';
     protected $fillable = ['name', 'description', 'slug'];

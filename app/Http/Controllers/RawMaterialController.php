@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Services\RawMaterialService;
 use App\Services\TypeMaterialService;
 use App\Models\RawMaterial; 
-use Illuminate\Http\Request;
+
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use App\Services\InventoryMovementService;
+use App\Http\Requests\RawMaterial\RawMaterialRequest;
+use App\Http\Requests\RawMaterial\EntryRawMaterialRequest;
+
+
 class RawMaterialController extends Controller
 {
     protected $rawMaterialService;
@@ -29,8 +33,7 @@ class RawMaterialController extends Controller
 
     public function index(): View
     {
-        // Nota técnica: Asegúrate de que en tu RawMaterialService se use ->with('typeMaterial')
-        // para prevenir consultas N+1 al renderizar el nombre de la clasificación.
+     
         $materials = $this->rawMaterialService->getAllMaterials();
 
         return view('raw_materials.index', compact('materials'));
@@ -39,7 +42,7 @@ class RawMaterialController extends Controller
 
     public function create(): View
     {
-        // Traemos las clasificaciones dinámicas para llenar el <select> de la vista
+
         $typeMaterials = $this->typeMaterialService->getAllTypes();
 
         return view('raw_materials.create', compact('typeMaterials'));
@@ -54,15 +57,9 @@ class RawMaterialController extends Controller
     }
 
 
-    public function storeEntry(Request $request): RedirectResponse
+    public function storeEntry(EntryRawMaterialRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'raw_material_id' => 'required|exists:raw_materials,id',
-            'quantity' => 'required|integer|min:1',
-            'destination_or_source' => 'required|string|max:255',
-            'movement_date' => 'required|date',
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         $this->movementService->registerMovement([
             'type' => 'entrada_mp',
@@ -78,16 +75,9 @@ class RawMaterialController extends Controller
     }
 
 
-    public function store(Request $request): RedirectResponse
+    public function store(RawMaterialRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'type_material_id' => 'required|exists:type_materials,id',
-            'name' => 'required|string|max:255',
-            'brand' => 'nullable|string|max:255',
-            'volumen_unitario' => 'required|numeric|min:0.01',
-            'unit_type' => 'required|string|in:ml,l,kg',
-            'min_alert_unidades' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         $this->rawMaterialService->createMaterial($validated);
 
@@ -96,41 +86,30 @@ class RawMaterialController extends Controller
     }
 
  
-    public function edit(int $id): View
+    public function edit(RawMaterial $material): View
     {
-        $material = $this->rawMaterialService->findMaterial($id);
-        
-        // También pasamos las clasificaciones por si se requiere cambiar de tipo
+            
         $typeMaterials = $this->typeMaterialService->getAllTypes();
 
         return view('raw_materials.edit', compact('material', 'typeMaterials'));
     }
 
    
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(RawMaterialRequest $request, RawMaterial $rawMaterial): RedirectResponse
     {
-        $validated = $request->validate([
-            'type_material_id' => 'required|exists:type_materials,id',
-            'name' => 'required|string|max:255',
-            'brand' => 'nullable|string|max:255',
-            'volumen_unitario' => 'required|numeric|min:0.01',
-            'unit_type' => 'required|string|in:ml,l,kg',
-            'min_alert_unidades' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
-        $this->rawMaterialService->updateMaterial($id, $validated);
+        $this->rawMaterialService->updateMaterial($rawMaterial, $validated);
 
         return redirect()->route('raw-materials.index')
             ->with('success', 'La materia prima se actualizó correctamente.');
     }
 
  
-    public function destroy(string $id): RedirectResponse
+    public function destroy(RawMaterial $material): RedirectResponse
     {
-        // Mantenemos el SoftDelete usando Eloquent directo como lo tenías estructurado
-        $material = RawMaterial::findOrFail($id);
-        $material->delete();
 
+        $material->delete();
         return redirect()->route('raw-materials.index')
             ->with('success', 'El material ha sido desactivado del catálogo correctamente.');
     }

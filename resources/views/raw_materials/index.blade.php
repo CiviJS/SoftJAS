@@ -69,7 +69,7 @@
                 <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
                     <span class="text-[11px] text-slate-400 truncate">{{ $material->volumen_unitario }}
                         {{ $material->unit_type }}/ud</span>
-                    <form action="{{ route('raw-materials.delete', $material->id) }}" method="POST"
+                    <form action="{{ route('raw-materials.delete', $material) }}" method="POST"
                         onsubmit="return confirm('¿Está seguro de eliminar este material? Esta acción no se puede deshacer.');">
                         @csrf
                         @method('DELETE')
@@ -78,7 +78,7 @@
                         </button>
                     </form>
 
-                    <a href="{{ route('raw-materials.edit', $material->id) }}"
+                    <a href="{{ route('raw-materials.edit', $material) }}"
                         class="px-4 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-all">
                         Modificar
                     </a>

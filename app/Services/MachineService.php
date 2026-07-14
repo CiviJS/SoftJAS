@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Machine;
 use Illuminate\Database\Eloquent\Collection;
-
+use Illuminate\Support\Facades\DB;
 class MachineService
 {
     protected $model;
@@ -23,10 +23,8 @@ class MachineService
     {
         return $this->model->findOrFail($id);
     }
-
     public function getAllMachinesWithMaintenances(): Collection
     {
-      
         return $this->model->with('maintenances')->orderBy('name')->get();
     }
 
@@ -37,25 +35,23 @@ class MachineService
 
     public function createMachine(array $data): Machine
     {
-        
+
         return $this->model->create([
-            'name'                       => $data['name'],
-            'brand'                      => $data['brand'], 
-            'model'                      => $data['model'] ?? null,
-            'screw_diameter_mm'          => $data['screw_diameter_mm'] ?? null,
-            'screw_ratio'                => $data['screw_ratio'] ?? null,
-            'status'                     => $data['status'] ?? 'activa',
-            
-      
+            'name' => $data['name'],
+            'brand' => $data['brand'],
+            'model' => $data['model'] ?? null,
+            'screw_diameter_mm' => $data['screw_diameter_mm'] ?? null,
+            'screw_ratio' => $data['screw_ratio'] ?? null,
+            'status' => $data['status'] ?? 'activa',
             'maintenance_frequency_days' => $data['maintenance_frequency_days'],
-            'Oil_Change_frecuency_days'  => $data['Oil_Change_frecuency_days'],
-            'last_maintenance_at'        => $data['last_maintenance_at'] ?? null,
-            'last_OilChange_at'          => $data['last_OilChange_at'] ?? null,
+            'Oil_Change_frecuency_days' => $data['Oil_Change_frecuency_days'],
+            'last_maintenance_at' => $data['last_maintenance_at'] ?? null,
+            'last_OilChange_at' => $data['last_OilChange_at'] ?? null,
         ]);
     }
-    public function updateStatus(int $id, string $newStatus): Machine
+    public function updateStatus(Machine $machine, string $newStatus): Machine
     {
-        $machine = $this->model->findOrFail($id);
+
 
         $validStatuses = ['activa', 'mantenimiento', 'inactiva'];
         if (!in_array($newStatus, $validStatuses)) {
@@ -66,42 +62,25 @@ class MachineService
         return $machine;
     }
 
-    public function updateMachine(int $id, array $data): Machine
+    public function updateMachine(Machine $machine, array $data): bool
     {
-        $machine = $this->model->findOrFail($id);
+        return DB::transaction(function () use ($machine , $data) {
+            return $machine->update($data);
+        });
 
-        $machine->update([
-            'name'                       => $data['name'],
-            'brand'                      => $data['brand'], 
-            'model'                      => $data['model'] ?? null,
-            'screw_diameter_mm'          => $data['screw_diameter_mm'] ?? null,
-            'screw_ratio'                => $data['screw_ratio'] ?? null,
-            'status'                     => $data['status'],
-            'maintenance_frequency_days' => $data['maintenance_frequency_days'],
-            'Oil_Change_frecuency_days'  => $data['Oil_Change_frecuency_days'],
-            'last_maintenance_at'        => $data['last_maintenance_at'] ?? $machine->last_maintenance_at,
-            'last_OilChange_at'          => $data['last_OilChange_at'] ?? $machine->last_OilChange_at,
-        ]);
-
-        return $machine;
     }
 
-  
-    public function deleteMachine(int $id): void
+
+    public function deleteMachine(Machine $machine): void
     {
-        $machine = $this->model->findOrFail($id);
         $machine->delete();
     }
 
-    
-    public function forceDeleteMachine(int $id): void
+
+    public function forceDeleteMachine(Machine $machine): void
     {
-        $machine = $this->model->findOrFail($id);
         $machine->forceDelete();
     }
 
-    public function findMachine(int $id): Machine
-    {
-        return $this->model->findOrFail($id);
-    }
+
 }

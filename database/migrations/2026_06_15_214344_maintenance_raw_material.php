@@ -13,6 +13,8 @@ return new class extends Migration {
             $table->foreignId('raw_material_id')->constrained('raw_materials')->onDelete('cascade');
             $table->integer('cantidad_usada')->default(1);
             $table->timestamps();
+            $table->softDeletes();
+
         });
     }
 

@@ -20,6 +20,8 @@ return new class extends Migration
             $table->text('description'); 
             $table->string('responsible')->nullable();
             $table->timestamps();
+            $table->softDeletes();
+
         });
     }
 

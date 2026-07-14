@@ -4,80 +4,89 @@ namespace App\Services;
 
 use App\Models\TypeMaterial;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Exception;
 
 class TypeMaterialService
 {
- 
     public function getAllTypes(): Collection
     {
-        return TypeMaterial::orderBy('name', 'asc')->get();
+        return DB::transaction(
+            fn() =>
+            TypeMaterial::orderBy('name', 'asc')->get()
+        );
     }
 
- 
     public function getTrashedTypes(): Collection
     {
-        return TypeMaterial::onlyTrashed()->orderBy('deleted_at', 'desc')->get();
+        return DB::transaction(
+            fn() =>
+            TypeMaterial::onlyTrashed()->orderBy('deleted_at', 'desc')->get()
+        );
     }
 
     public function findById(int $id): TypeMaterial
     {
-        return TypeMaterial::findOrFail($id);
+        return DB::transaction(
+            fn() =>
+            TypeMaterial::findOrFail($id)
+        );
     }
 
     public function createType(array $data): TypeMaterial
     {
-        if (!isset($data['slug']) && isset($data['name'])) {
-            $data['slug'] = Str::slug($data['name']);
-        }
+        return DB::transaction(function () use ($data) {
+            if (!isset($data['slug']) && isset($data['name'])) {
+                $data['slug'] = Str::slug($data['name']);
+            }
 
-        return TypeMaterial::create($data);
+            return TypeMaterial::create($data);
+        });
     }
 
-    
-    public function updateType(int $id, array $data): TypeMaterial
+    public function updateType(TypeMaterial $typeMaterial, array $data): TypeMaterial
     {
-        $typeMaterial = $this->findById($id);
+        return DB::transaction(function () use ($typeMaterial, $data) {
 
-        if (isset($data['name']) && (!isset($data['slug']) || empty($data['slug']))) {
-            $data['slug'] = Str::slug($data['name']);
-        }
+            if (isset($data['name']) && (!isset($data['slug']) || empty($data['slug']))) {
+                $data['slug'] = Str::slug($data['name']);
+            }
 
-        $typeMaterial->update($data);
+            $typeMaterial->update($data);
 
-        return $typeMaterial;
+            return $typeMaterial;
+        });
     }
 
-    
-    public function deleteType(int $id): bool
+    public function deleteType(TypeMaterial $typeMaterial): bool
     {
-        $typeMaterial = $this->findById($id);
+        return DB::transaction(function () use ($typeMaterial) {
+            // REGLA DE NEGOCIO CRITICA:
+            // Si el tipo ya tiene materias primas asociadas en el catálogo,
+            // no podemos permitir el borrado.
+            if ($typeMaterial->rawMaterials()->exists()) {
+                throw new Exception("No se puede eliminar esta clasificación porque actualmente contiene materias primas o insumos registrados en el catálogo.");
+            }
 
-        // REGLA DE NEGOCIO CRÍTICA:
-        // Si el tipo ya tiene materias primas asociadas en el catálogo (ej: Madera tiene estibas),
-        // no podemos permitir el borrado porque rompería la visual del inventario actual.
-        if ($typeMaterial->rawMaterials()->exists()) {
-            throw new Exception("No se puede eliminar esta clasificación porque actualmente contiene materias primas o insumos registrados en el catálogo.");
-        }
-
-        return $typeMaterial->delete();
+            return $typeMaterial->delete();
+        });
     }
 
-    //Por si quieres meter restore
-    public function restoreType(int $id): bool
+    // Por si quieres meter restore
+    public function restoreType(TypeMaterial $typeMaterial): bool
     {
-        // Buscamos el registro exclusivamente en la papelera (trashed)
-        $typeMaterial = TypeMaterial::onlyTrashed()->findOrFail($id);
-        
-        return $typeMaterial->restore();
+        return DB::transaction(function () use ($typeMaterial) {
+
+            return $typeMaterial->restore();
+        });
     }
 
-
-    public function forceDeleteType(int $id): bool
+    public function forceDeleteType(TypeMaterial $typeMaterial): bool
     {
-        $typeMaterial = TypeMaterial::onlyTrashed()->findOrFail($id);
-        
-        return $typeMaterial->forceDelete();
+        return DB::transaction(function () use ($typeMaterial) {
+
+            return $typeMaterial->forceDelete();
+        });
     }
 }

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Services\TypeMaterialService;
-use Illuminate\Http\Request;
+use App\Models\TypeMaterial;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Exception;
+Use App\Http\Requests\TypeMaterial\TypeMaterialRequest;;
+
 
 class TypeMaterialController extends Controller
 {
@@ -23,7 +25,7 @@ class TypeMaterialController extends Controller
     {
         $types = $this->typeMaterialService->getAllTypes();
 
-        // Opcional: Si quieres mostrar los eliminados en una papelera dentro de la misma vista
+   
         $trashedTypes = $this->typeMaterialService->getTrashedTypes();
 
         return view('type_materials.index', compact('types', 'trashedTypes'));
@@ -35,14 +37,9 @@ class TypeMaterialController extends Controller
         return view('type_materials.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(TypeMaterialRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:type_materials,name',
-            'description' => 'nullable|string|max:255',
-        ], [
-            'name.unique' => 'Esta clasificación ya se encuentra registrada en el sistema.',
-        ]);
+        $validated = $request->validated();
 
         $this->typeMaterialService->createType($validated);
 
@@ -51,12 +48,9 @@ class TypeMaterialController extends Controller
     }
 
  
-    public function edit(int $id): View
+    public function edit(TypeMaterial $typeMaterial): View
     {
-        // Reutilizamos el panel todo en uno, cargando el registro a modificar
-        $typeMaterial = $this->typeMaterialService->findById($id);
-
-        // Volvemos a traer las listas para que no queden vacías en el renderizado
+        
         $types = $this->typeMaterialService->getAllTypes();
         $trashedTypes = $this->typeMaterialService->getTrashedTypes();
 
@@ -64,50 +58,45 @@ class TypeMaterialController extends Controller
     }
 
   
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(TypeMaterialRequest $request, TypeMaterial $typeMaterial): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:type_materials,name,' . $id,
-            'description' => 'nullable|string|max:255',
-        ], [
-            'name.unique' => 'Ese nombre de clasificación ya está siendo usado por otro registro.',
-        ]);
+        $validated = $request->validated();
 
-        $this->typeMaterialService->updateType($id, $validated);
+        $this->typeMaterialService->updateType($typeMaterial, $validated);
 
         return redirect()->route('type-materials.index')
             ->with('success', 'La clasificación se actualizó correctamente.');
     }
 
     
-    public function destroy(int $id): RedirectResponse
+    public function destroy(TypeMaterial $typeMaterial): RedirectResponse
     {
         try {
-            $this->typeMaterialService->deleteType($id);
+            $this->typeMaterialService->deleteType($typeMaterial);
 
             return redirect()->route('type-materials.index')
                 ->with('success', 'La clasificación fue movida a la papelera correctamente.');
 
         } catch (Exception $e) {
-            // Captura la excepción de nuestra regla de negocio (si tiene materiales asociados)
+           
             return redirect()->route('type-materials.index')
                 ->with('error', $e->getMessage());
         }
     }
 
   
-    public function restore(int $id): RedirectResponse
+    public function restore(TypeMaterial $typeMaterial): RedirectResponse
     {
-        $this->typeMaterialService->restoreType($id);
+        $this->typeMaterialService->restoreType($typeMaterial);
 
         return redirect()->route('type-materials.index')
             ->with('success', 'La clasificación ha sido restaurada e incorporada al catálogo activo.');
     }
 
   
-    public function forceDelete(int $id): RedirectResponse
+    public function forceDelete(TypeMaterial $typeMaterial): RedirectResponse
     {
-        $this->typeMaterialService->forceDeleteType($id);
+        $this->typeMaterialService->forceDeleteType($typeMaterial);
 
         return redirect()->route('type-materials.index')
             ->with('success', 'La clasificación ha sido eliminada permanentemente de la base de datos.');

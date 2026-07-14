@@ -9,6 +9,8 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use App\Models\InventoryMovement;
+use App\Http\Requests\InventoryMovement\InventoryMovementRequest;
 
 class InventoryMovementController extends Controller
 {
@@ -35,17 +37,10 @@ class InventoryMovementController extends Controller
         return view('inventory_movements.create', compact('materials', 'products'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(InventoryMovementRequest $request): RedirectResponse
     {
        
-        $validated = $request->validate([
-            'type' => 'required|in:salida_mp,entrada_pt,salida_pt',
-            'id' => 'required|integer',
-            'quantity' => 'required|integer|min:1', //cantidad usada
-            'destination_or_source' => 'required|string|max:255', 
-            'movement_date' => 'required|date',
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         try {
             $this->movementService->registerMovement($validated);
@@ -60,11 +55,10 @@ class InventoryMovementController extends Controller
         }
     }
 
-    public function annul(int $id): RedirectResponse
+    public function annul(InventoryMovement $inventoryMovement): RedirectResponse
     {
         try {
-            $this->movementService->annulMovement($id);
-
+            $this->movementService->annulMovement($inventoryMovement);
             return redirect()->route('inventory.movements.index')
                 ->with('success', 'El movimiento fue anulado contablemente. Se generó un contra-asentamiento automático.');
         } catch (\Exception $e) {

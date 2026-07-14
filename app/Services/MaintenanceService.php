@@ -23,6 +23,7 @@ class MaintenanceService
     public function createMaintenance(array $data): MachineMaintenance
     {
         return DB::transaction(function () use ($data) {
+            //esto es un flag que use en el front para saber si hubo cambio de aceite para saber que procesar xd
             $huboCambioAceite = filter_var($data['cambio_de_aceite'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
             if ($huboCambioAceite && !empty($data['raw_material_id'])) {

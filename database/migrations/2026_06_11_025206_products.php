@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('specification')->nullable(); // Ej: 32 X 65 X 0.5 (sacado de tus pre-facturas)
             $table->integer('stock_bultos')->default(0); // Stock actual listo para despacho
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

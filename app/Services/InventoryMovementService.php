@@ -78,14 +78,13 @@ public function registerMovement(array $data): InventoryMovement
     });
 }
 
-    public function annulMovement(int $id): bool
+    public function annulMovement(inventoryMovement $originalMovement): bool
     {
-        DB::transaction(function () use ($id) {
-            $originalMovement = InventoryMovement::find($id);
+        DB::transaction(function () use ($originalMovement) {
+
             if (!$originalMovement || !$originalMovement->getStatus()) {
                 throw new Exception("Este movimiento ya fue anulado previamente.");
             }
-
 
             if ($originalMovement->type === 'entrada_mp') {
                 $inverseType = 'salida_mp';

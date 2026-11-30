@@ -1,71 +1,94 @@
 @extends('layouts.app')
 
-@section('title', 'Catálogo de Productos')
+@section('title', 'Productos Terminados')
 @section('header', 'Bodega de Producto Terminado')
 
 @section('content')
 
-{{-- ─── Encabezado ──────────────────── --}}
-<div class="flex items-start justify-between mb-6">
-    <div>
-        <h2 class="text-xl font-semibold text-slate-800">Inventario Consolidado</h2>
-        <p class="text-sm text-slate-500 mt-0.5">Listado de referencias producidas y bultos disponibles en bodega.</p>
+    <x-page-header title="Producto terminado"
+        subtitle="Bultos listos para despacho por referencia.">
+        @can('manage-catalog')
+            <a href="{{ route('products.create') }}" class="btn btn-secondary"><x-icon name="plus" /> Nueva referencia</a>
+        @endcan
+        <a href="{{ route('inventory.movements.create', ['tipo' => 'entrada_pt']) }}" class="btn btn-primary"><x-icon name="factory" /> Registrar producción</a>
+    </x-page-header>
+
+    {{-- Resumen --}}
+    <dl class="mb-5 grid grid-cols-3 gap-3">
+        <div class="panel px-4 py-3">
+            <dt class="text-xs text-slate-600 sm:text-sm">Referencias</dt>
+            <dd class="text-xl font-semibold text-slate-900 tabular">{{ $summary['referencias'] }}</dd>
+        </div>
+        <div class="panel px-4 py-3">
+            <dt class="text-xs text-slate-600 sm:text-sm">Bultos en bodega</dt>
+            <dd class="text-xl font-semibold text-slate-900 tabular">{{ number_format($summary['bultos'], 0, ',', '.') }}</dd>
+        </div>
+        <div class="panel px-4 py-3">
+            <dt class="text-xs text-slate-600 sm:text-sm">Con stock bajo</dt>
+            <dd class="text-xl font-semibold tabular {{ $summary['bajos'] > 0 ? 'text-danger-700' : 'text-slate-900' }}">{{ $summary['bajos'] }}</dd>
+        </div>
+    </dl>
+
+    <div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <x-filter-tabs param="estado" label="Stock" :current="$filters['estado'] ?? null" :tabs="[
+            '' => ['Todas', $summary['referencias']],
+            'bajo' => ['Stock bajo', $summary['bajos']],
+        ]" />
+        <x-search-box placeholder="Buscar referencia o medida…" :keep="['estado']" />
     </div>
-    <a href="{{ route('products.create') }}" class="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition-all flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-        Nueva Referencia
-    </a>
-</div>
 
-{{-- ─── Contenedor de Tarjetas ──────────────────── --}}
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-    @forelse($products as $product)
-        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-200 transition-all">
-            
-            {{-- Header: ID y Especificación --}}
-            <div class="flex justify-between items-start mb-4">
-                <span class="text-[10px] font-mono font-bold text-slate-400">
-                    #{{ str_pad($product->id, 4, '0', STR_PAD_LEFT) }}
-                </span>
-                <span class="px-2 py-1 bg-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-600 rounded-md border border-slate-200/60">
-                    {{ $product->specification }}
-                </span>
-            </div>
+    <div class="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        @forelse($products as $product)
+            @php $low = $product->stock_bultos <= \App\Models\Product::LOW_STOCK_BULTOS; @endphp
+            <article class="panel flex flex-col p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h3 class="truncate text-base font-semibold text-slate-900">{{ $product->name }}</h3>
+                        <p class="truncate font-data text-sm text-slate-600">{{ $product->specification }}</p>
+                    </div>
+                    @if($low)
+                        <span class="badge badge-danger"><span class="dot bg-danger-500"></span>Bajo</span>
+                    @endif
+                </div>
 
-            {{-- Nombre --}}
-            <div class="mb-4">
-                <h3 class="text-base font-bold text-slate-800 leading-tight">
-                    {{ $product->name }}
-                </h3>
-            </div>
+                <p class="mt-4">
+                    <span class="text-2xl font-semibold tracking-tight tabular {{ $low ? 'text-danger-700' : 'text-slate-900' }}">{{ number_format($product->stock_bultos, 0, ',', '.') }}</span>
+                    <span class="text-sm text-slate-600">bultos</span>
+                </p>
 
-            {{-- Stock con Semáforo --}}
-            <div class="mb-4">
-                <p class="text-[9px] uppercase text-slate-400 font-bold mb-1">Stock Actual</p>
-                @if($product->stock_bultos <= 5)
-                    <span class="inline-block px-3 py-1 font-mono font-bold text-rose-600 bg-rose-50 rounded-lg border border-rose-100">
-                        {{ $product->stock_bultos }} bultos
-                    </span>
+                @if($product->notes)
+                    <p class="mt-2 line-clamp-2 text-sm text-slate-600" title="{{ $product->notes }}">{{ $product->notes }}</p>
+                @endif
+
+                <div class="mt-auto flex items-center gap-1 border-t border-slate-100 pt-3 {{ $product->notes ? '' : 'mt-4' }}">
+                    <a href="{{ route('inventory.movements.create', ['tipo' => 'entrada_pt', 'producto' => $product->id]) }}"
+                        class="btn btn-ghost btn-sm text-ok-800 hover:bg-ok-50" aria-label="Registrar producción de {{ $product->name }}">
+                        <x-icon name="factory" /> Producción</a>
+                    @if($product->stock_bultos > 0)
+                        <a href="{{ route('inventory.movements.create', ['tipo' => 'salida_pt', 'producto' => $product->id]) }}"
+                            class="btn btn-ghost btn-sm text-warn-800 hover:bg-warn-50" aria-label="Registrar despacho de {{ $product->name }}">
+                            <x-icon name="truck" /> Despacho</a>
+                    @endif
+                    <a href="{{ route('inventory.movements.index', ['producto' => $product->id]) }}" class="btn-icon ml-auto"
+                        aria-label="Kardex de {{ $product->name }}" title="Ver movimientos"><x-icon name="list" /></a>
+                </div>
+            </article>
+        @empty
+            <div class="empty-state">
+                @if(collect($filters)->filter()->isNotEmpty())
+                    <p class="text-base font-semibold text-slate-900">Ninguna referencia coincide</p>
+                    <a href="{{ route('products.index') }}" class="btn btn-secondary mt-2">Quitar filtros</a>
                 @else
-                    <span class="inline-block px-3 py-1 font-mono font-semibold text-emerald-600 bg-emerald-50 rounded-lg border border-emerald-100">
-                        {{ $product->stock_bultos }} bultos
-                    </span>
+                    <p class="text-base font-semibold text-slate-900">Catálogo vacío</p>
+                    <p class="max-w-md text-sm text-slate-600">Registra las referencias que produce la planta para poder cargar producción y despachos.</p>
+                    @can('manage-catalog')
+                        <a href="{{ route('products.create') }}" class="btn btn-primary mt-2">Crear primera referencia</a>
+                    @endcan
                 @endif
             </div>
+        @endforelse
+    </div>
 
-            {{-- Notas --}}
-            <div class="pt-3 border-t border-slate-100">
-                <p class="text-[11px] text-slate-500 italic truncate">
-                    {{ $product->notes ?: 'Sin observaciones' }}
-                </p>
-            </div>
-        </div>
-    @empty
-        <div class="col-span-full py-16 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">
-            <p class="text-sm font-semibold text-slate-700">Catálogo vacío</p>
-            <p class="text-xs mt-1">No hay referencias de producto terminado configuradas.</p>
-        </div>
-    @endforelse
-</div>
+    <div class="mt-6">{{ $products->links() }}</div>
 
 @endsection

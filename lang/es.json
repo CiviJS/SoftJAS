@@ -1,0 +1,17 @@
+{
+    "Showing": "Mostrando",
+    "to": "a",
+    "of": "de",
+    "results": "resultados",
+    "Pagination Navigation": "Navegación de páginas",
+    "Go to page :page": "Ir a la página :page",
+    "&laquo; Previous": "&laquo; Anterior",
+    "Next &raquo;": "Siguiente &raquo;",
+    "Too Many Requests": "Demasiadas solicitudes",
+    "Page Expired": "La página expiró",
+    "Not Found": "No encontrado",
+    "Server Error": "Error del servidor",
+    "Forbidden": "Prohibido",
+    "Unauthorized": "No autorizado",
+    "Service Unavailable": "Servicio no disponible"
+}

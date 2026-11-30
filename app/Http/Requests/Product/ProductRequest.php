@@ -21,7 +21,16 @@ class ProductRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'specification' => 'required|string|max:255',
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:1000',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'nombre comercial',
+            'specification' => 'especificación técnica',
+            'notes' => 'notas',
         ];
     }
 }

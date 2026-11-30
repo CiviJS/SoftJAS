@@ -18,10 +18,17 @@ class ProductController extends Controller
     }
 
    
-    public function index(): View
+    public function index(Request $request): View
     {
-        $products = $this->productService->getAllProducts();
-        return view('products.index', compact('products'));
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'estado' => 'nullable|in:bajo',
+        ]);
+
+        $products = $this->productService->getPaginated($filters);
+        $summary = $this->productService->getSummary();
+
+        return view('products.index', compact('products', 'summary', 'filters'));
     }
 
     public function create(): View

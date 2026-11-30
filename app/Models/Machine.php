@@ -2,18 +2,24 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsCreator;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\MachineMaintenance;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Carbon\Carbon;
 
 class Machine extends Model
 {
+    use RecordsCreator;
     use HasFactory, SoftDeletes;
 
-   
+    public const STATUSES = ['activa', 'mantenimiento', 'inactiva'];
+    public const TYPES = ['extrusora', 'molino', 'mezcladora', 'sopladora'];
+
     protected $casts = [
         'maintenance_frequency_days' => 'integer',
         'Oil_Change_frecuency_days' => 'integer',
@@ -24,6 +30,7 @@ class Machine extends Model
     protected $fillable = [
         'name',
         'model',
+        'type',
         'screw_diameter_mm',
         'screw_ratio',
         'status',
@@ -101,5 +108,20 @@ class Machine extends Model
     public function maintenances(): HasMany
     {
         return $this->hasMany(MachineMaintenance::class);
+    }
+
+    /** Metadatos de la foto (sin los bytes: se omite la columna "data") */
+    public function image(): HasOne
+    {
+        return $this->hasOne(MachineImage::class)
+            ->select(['id', 'machine_id', 'mime', 'width', 'height', 'bytes', 'hash', 'updated_at']);
+    }
+
+    /** URL versionada: el navegador la guarda en caché hasta que la foto cambie */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image
+            ? route('machines.image', ['machine' => $this->id, 'v' => $this->image->hash])
+            : null;
     }
 }

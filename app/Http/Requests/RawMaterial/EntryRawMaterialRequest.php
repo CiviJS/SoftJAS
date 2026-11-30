@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\RawMaterial;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class EntryRawMaterialRequest extends FormRequest
 {
@@ -18,11 +18,22 @@ class EntryRawMaterialRequest extends FormRequest
     public function rules(): array
     {
         return [
-                   'raw_material_id' => 'required|exists:raw_materials,id',
-            'quantity' => 'required|integer|min:1',
+            'raw_material_id' => ['required', 'integer', Rule::exists('raw_materials', 'id')->whereNull('deleted_at')],
+            'quantity' => 'required|integer|min:1|max:1000000',
             'destination_or_source' => 'required|string|max:255',
-            'movement_date' => 'required|date',
-            'notes' => 'nullable|string',
+            'movement_date' => 'required|date|before_or_equal:today',
+            'notes' => 'nullable|string|max:1000',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'raw_material_id' => 'materia prima',
+            'quantity' => 'cantidad',
+            'destination_or_source' => 'origen / proveedor',
+            'movement_date' => 'fecha de recepción',
+            'notes' => 'notas',
         ];
     }
 }

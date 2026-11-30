@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsCreator;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str; 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 class TypeMaterial extends Model
 {
+    use RecordsCreator;
     use HasFactory;
     use SoftDeletes;
     protected $table = 'type_materials';

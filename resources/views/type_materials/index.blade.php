@@ -1,194 +1,157 @@
 @extends('layouts.app')
 
-@section('title', 'Configuración de Clasificaciones')
+@section('title', 'Clasificaciones de Materiales')
 @section('header', 'Configuración del Sistema')
 
 @section('content')
+@php
+    $isEditing = isset($typeMaterial);
+    $formAction = $isEditing ? route('type-materials.update', $typeMaterial) : route('type-materials.store');
+@endphp
 
+    <x-page-header title="Clasificación de materiales e insumos"
+        subtitle="Tipos del catálogo (resinas, lubricantes, empaques…). Los lubricantes se ofrecen en el registro de cambios de aceite.">
+        <x-back-link :href="route('raw-materials.index')" />
+    </x-page-header>
 
-{{-- ─── ENCABEZADO PRINCIPAL ─────────────────────────────────────────── --}}
-<div class="mb-8 max-w-7xl mx-auto flex items-center justify-between">
-    <div>
-        <h2 class="text-2xl font-bold text-slate-800">Clasificación de Materiales e Insumos</h2>
-        <p class="text-sm text-slate-500 mt-0.5">Administra los tipos de objetos del catálogo (Madera, Lubricantes, Resinas) para modular los formularios de planta.</p>
-    </div>
-</div>
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
 
-{{-- ─── PANEL GENERAL DE DOBLE COLUMNA ──────────────────────────────── --}}
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto items-start">
-    
-    {{-- COLUMNA IZQUIERDA: FORMULARIO DINÁMICO (CREAR / EDITAR) --}}
-    <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200 shadow-sm sticky top-6 overflow-hidden">
-        @php
-            $isEditing = isset($typeMaterial);
-            $formAction = $isEditing ? route('type-materials.update', $typeMaterial->id) : route('type-materials.store');
-        @endphp
-
-        <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 {{ $isEditing ? 'bg-amber-50/70' : 'bg-slate-50/70' }}">
-            <div class="w-6 h-6 rounded-md {{ $isEditing ? 'bg-amber-100 text-amber-600' : 'bg-indigo-100 text-indigo-600' }} flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    @if($isEditing)
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    @else
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                    @endif
-                </svg>
-            </div>
-            <h3 class="text-sm font-bold text-slate-700">
-                {{ $isEditing ? 'Modificar Clasificación' : 'Nueva Clasificación' }}
-            </h3>
-        </div>
-
-        <form action="{{ $formAction }}" method="POST" class="p-6 space-y-4">
-            @csrf
-            @if($isEditing)
-                @method('PUT')
-            @endif
-
-            {{-- Nombre de la Clasificación --}}
-            <div>
-                <label for="name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                    Nombre del Tipo <span class="text-red-400 normal-case font-normal">*</span>
-                </label>
-                <input type="text" name="name" id="name" required max="100"
-                       value="{{ old('name', $isEditing ? $typeMaterial->name : '') }}" 
-                       placeholder="Ej: Madera, Lubricantes, Filtros"
-                       class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('name') border-red-300 bg-red-50/50 @enderror">
-                @error('name')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
+        {{-- Formulario crear / editar --}}
+        <section class="panel lg:sticky lg:top-20" aria-labelledby="type-form-title">
+            <div class="panel-header {{ $isEditing ? 'bg-warn-50' : '' }}">
+                <h3 id="type-form-title" class="panel-title">{{ $isEditing ? 'Editar: ' . $typeMaterial->name : 'Nueva clasificación' }}</h3>
             </div>
 
-            {{-- Descripción Operativa --}}
-            <div>
-                <label for="description" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                    Descripción Breve <span class="normal-case font-normal text-slate-400 ml-1">Opcional</span>
-                </label>
-                <textarea name="description" id="description" rows="3" max="255"
-                          placeholder="Propósito en planta o tipo de botes/unidades en que se recibe..."
-                          class="w-full px-3.5 py-3 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all resize-none leading-relaxed @error('description') border-red-300 @enderror">{{ old('description', $isEditing ? $typeMaterial->description : '') }}</textarea>
-                @error('description')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-            </div>
-
-            {{-- Botones del Formulario --}}
-            <div class="flex items-center justify-end gap-3 pt-2">
+            <form action="{{ $formAction }}" method="POST" class="panel-body">
+                @csrf
                 @if($isEditing)
-                    <a href="{{ route('type-materials.index') }}" 
-                       class="px-4 py-2 text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">
-                        Cancelar
-                    </a>
+                    @method('PUT')
                 @endif
-                <button type="submit" 
-                        class="px-5 py-2.5 text-sm font-semibold text-white rounded-xl transition-all shadow-md active:scale-95 focus:outline-none focus:ring-2 
-                        {{ $isEditing ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20 focus:ring-amber-500' : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/20 focus:ring-indigo-500' }}">
-                    {{ $isEditing ? 'Actualizar Tipo' : 'Guardar Tipo' }}
-                </button>
-            </div>
-        </form>
-    </div>
 
-    {{-- COLUMNA DERECHA: TABLA DE DATOS (ACTIVAS / PAPELERA) --}}
-    <div class="lg:col-span-2 space-y-6">
-        
-        {{-- Pestaña Activas --}}
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Clasificaciones Activas ({{ $types->count() }})</h3>
-            </div>
-            
-            @if($types->isEmpty())
-                <div class="p-8 text-center text-slate-400 text-sm">
-                    No hay clasificaciones de materiales registradas en este momento.
+                <div>
+                    <label for="name" class="field-label">Nombre <span class="field-required" aria-hidden="true">*</span></label>
+                    <input type="text" name="name" id="name" required maxlength="100"
+                        value="{{ old('name', $isEditing ? $typeMaterial->name : '') }}"
+                        placeholder="Ej: Lubricantes, Filtros" class="field-input"
+                        @if($isEditing) autofocus @endif
+                        @error('name') aria-invalid="true" aria-describedby="name-error" @enderror>
+                    <x-field-error name="name" />
                 </div>
-            @else
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 uppercase text-[10px] font-bold tracking-wider border-b border-slate-100">
-                                <th class="py-3 px-6">Clasificación</th>
-                                <th class="py-3 px-6">Identificador (Slug)</th>
-                                <th class="py-3 px-6">Descripción</th>
-                                <th class="py-3 px-6 text-center">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 text-sm text-slate-700 font-medium">
-                            @foreach($types as $type)
-                                <tr class="hover:bg-slate-50/80 transition-colors">
-                                    <td class="py-3.5 px-6 font-semibold text-slate-800">{{ $type->name }}</td>
-                                    <td class="py-3.5 px-6 font-mono text-xs text-indigo-500 bg-indigo-50/30 rounded px-1.5 py-0.5 inline-block mt-3 ml-6">{{ $type->slug }}</td>
-                                    <td class="py-3.5 px-6 text-slate-500 max-w-xs truncate">{{ $type->description ?? 'Sin descripción' }}</td>
-                                    <td class="py-3.5 px-6">
-                                        <div class="flex items-center justify-center gap-3">
-                                            {{-- Editar --}}
-                                            <a href="{{ route('type-materials.edit', $type->id) }}" 
-                                               class="text-slate-400 hover:text-amber-500 transition-colors" title="Editar tipo">
-                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                                </svg>
-                                            </a>
-                                            {{-- SoftDelete Form --}}
-                                            <form action="{{ route('type-materials.destroy', $type->id) }}" method="POST" onsubmit="return confirm('¿Está seguro de enviar esta clasificación a la papelera?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-slate-400 hover:text-rose-500 transition-colors" title="Mover a papelera">
-                                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                    </svg>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
+
+                <div>
+                    <label for="description" class="field-label">Descripción <span class="field-optional">Opcional</span></label>
+                    <textarea name="description" id="description" rows="3" maxlength="255"
+                        placeholder="Para qué se usa en planta o cómo se recibe"
+                        class="field-input resize-y"
+                        @error('description') aria-invalid="true" aria-describedby="description-error" @enderror>{{ old('description', $isEditing ? $typeMaterial->description : '') }}</textarea>
+                    <x-field-error name="description" />
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    @if($isEditing)
+                        <a href="{{ route('type-materials.index') }}" class="btn btn-ghost">Cancelar</a>
+                    @endif
+                    <button type="submit" class="btn btn-primary">{{ $isEditing ? 'Guardar cambios' : 'Crear clasificación' }}</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="space-y-6 lg:col-span-2">
+
+            {{-- Activas --}}
+            <section class="panel overflow-hidden" aria-labelledby="active-types-title">
+                <div class="panel-header">
+                    <h3 id="active-types-title" class="panel-title">Clasificaciones activas</h3>
+                    <span class="text-sm text-slate-600 tabular">{{ $types->count() }}</span>
+                </div>
+
+                @if($types->isEmpty())
+                    <p class="px-6 py-10 text-center text-sm text-slate-600">Aún no hay clasificaciones. Crea la primera con el formulario.</p>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-xs text-slate-600">
+                                <tr>
+                                    <th scope="col" class="px-5 py-3 font-medium sm:px-6">Clasificación</th>
+                                    <th scope="col" class="hidden px-5 py-3 font-medium md:table-cell">Descripción</th>
+                                    <th scope="col" class="px-5 py-3 text-right font-medium">Materiales</th>
+                                    <th scope="col" class="px-5 py-3 text-right font-medium sm:px-6"><span class="sr-only">Acciones</span></th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach($types as $type)
+                                    <tr class="{{ $isEditing && $typeMaterial->id === $type->id ? 'bg-warn-50/60' : 'hover:bg-slate-50/70' }}">
+                                        <td class="px-5 py-3 sm:px-6">
+                                            <p class="font-medium text-slate-900">{{ $type->name }}</p>
+                                            <p class="font-data text-xs text-slate-500">{{ $type->slug }}</p>
+                                        </td>
+                                        <td class="hidden max-w-xs px-5 py-3 text-slate-600 md:table-cell">
+                                            <p class="truncate" title="{{ $type->description }}">{{ $type->description ?: '—' }}</p>
+                                        </td>
+                                        <td class="px-5 py-3 text-right text-slate-700 tabular">{{ $type->raw_materials_count }}</td>
+                                        <td class="px-5 py-3 sm:px-6">
+                                            <div class="flex items-center justify-end gap-1">
+                                                <a href="{{ route('type-materials.edit', $type) }}" class="btn-icon" aria-label="Editar {{ $type->name }}" title="Editar">
+                                                    <svg class="size-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                                                    </svg>
+                                                </a>
+                                                <form action="{{ route('type-materials.destroy', $type) }}" method="POST"
+                                                    data-confirm="¿Enviar «{{ $type->name }}» a la papelera?">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn-icon hover:bg-danger-50 hover:text-danger-700"
+                                                        aria-label="Enviar {{ $type->name }} a la papelera"
+                                                        title="{{ $type->raw_materials_count > 0 ? 'Tiene materiales asociados: no se puede eliminar' : 'Enviar a la papelera' }}"
+                                                        @disabled($type->raw_materials_count > 0)>
+                                                        <svg class="size-4" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                        </svg>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+
+            {{-- Papelera --}}
+            @if($trashedTypes->isNotEmpty())
+                <section class="rounded-xl border border-dashed border-slate-300 bg-slate-50" aria-labelledby="trash-title">
+                    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 sm:px-6">
+                        <h3 id="trash-title" class="text-sm font-semibold text-slate-700">Papelera</h3>
+                        <span class="text-sm text-slate-600 tabular">{{ $trashedTypes->count() }}</span>
+                    </div>
+                    <ul class="divide-y divide-slate-200">
+                        @foreach($trashedTypes as $trashed)
+                            <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+                                <div>
+                                    <p class="text-sm font-medium text-slate-600 line-through">{{ $trashed->name }}</p>
+                                    <p class="text-xs text-slate-500">Eliminada {{ $trashed->deleted_at->diffForHumans() }}</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <form action="{{ route('type-materials.restore', $trashed->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn btn-secondary btn-sm">Restaurar</button>
+                                    </form>
+                                    <form action="{{ route('type-materials.force-delete', $trashed->id) }}" method="POST"
+                                        data-confirm="¿Eliminar «{{ $trashed->name }}» definitivamente? Esta acción no se puede deshacer.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-ghost btn-sm text-danger-700 hover:bg-danger-50">Eliminar definitivamente</button>
+                                    </form>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
             @endif
         </div>
-
-        {{-- Panel Opcional: Papelera de Reciclaje (SoftDeletes) --}}
-        @if(!$trashedTypes->isEmpty())
-            <div class="bg-slate-50 rounded-2xl border border-slate-200 shadow-sm overflow-hidden border-dashed">
-                <div class="px-6 py-4 border-b border-slate-200/60 bg-slate-100/60 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                    </svg>
-                    <h3 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Papelera de Reciclaje ({{ $trashedTypes->count() }})</h3>
-                </div>
-                
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <tbody class="divide-y divide-slate-200/60 text-sm text-slate-600 font-medium">
-                            @foreach($trashedTypes as $trashed)
-                                <tr class="bg-slate-50/40">
-                                    <td class="py-3 px-6 line-through text-slate-400 font-semibold">{{ $trashed->name }}</td>
-                                    <td class="py-3 px-6">
-                                        <div class="flex items-center justify-end gap-4 pr-4">
-                                            {{-- Restaurar --}}
-                                            <form action="{{ route('type-materials.restore', $trashed->id) }}" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-white border border-indigo-100 rounded-md px-2.5 py-1 shadow-sm hover:shadow transition-all">
-                                                    Restaurar
-                                                </button>
-                                            </form>
-                                            {{-- Borrado Permanente --}}
-                                            <form action="{{ route('type-materials.force-delete', $trashed->id) }}" method="POST" onsubmit="return confirm('¿Peligro! ¿Desea eliminar este tipo permanentemente? Esta acción es irreversible y purgará los logs.');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-xs font-semibold text-rose-500 hover:text-rose-700 transition-colors">
-                                                    Eliminar Físicamente
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        @endif
-
     </div>
-</div>
 
 @endsection

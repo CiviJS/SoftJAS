@@ -12,13 +12,19 @@ class RawMaterialFactory extends Factory
 
     public function definition(): array
     {
+        $unidades = $this->faker->numberBetween(10, 100);
+        $volumen = $this->faker->randomElement([1, 5, 20, 25]);
+
         return [
-            'name' => $this->faker->word(),
-            'unidades' => $this->faker->numberBetween(10, 100),
-            'stock_total' => $this->faker->randomFloat(2, 50, 500),
+            'name' => $this->faker->unique()->words(2, true),
+            'brand' => $this->faker->company(),
+            'unidades' => $unidades,
+            'volumen_unitario' => $volumen,
+            // Convención del sistema: stock_total = unidades * volumen_unitario (misma unidad)
+            'stock_total' => $unidades * $volumen,
             'min_alert_unidades' => 15,
-            'type_material_id' => TypeMaterial::factory(), 
-            'unit_type' => $this->faker->randomElement(['kg', 'litros', 'unidades']),
+            'type_material_id' => TypeMaterial::factory(),
+            'unit_type' => $this->faker->randomElement(['kg', 'l', 'ml']),
         ];
     }
 }

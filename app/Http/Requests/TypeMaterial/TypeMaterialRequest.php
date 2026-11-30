@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\TypeMaterial;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class TypeMaterialRequest extends FormRequest
 {
@@ -18,8 +18,22 @@ class TypeMaterialRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:100|unique:type_materials,name',
+            // Al actualizar se ignora el propio registro: guardar sin cambiar el nombre no debe fallar
+            'name' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('type_materials', 'name')->ignore($this->route('type_material') ?? $this->route('typeMaterial')),
+            ],
             'description' => 'nullable|string|max:255',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'nombre del tipo',
+            'description' => 'descripción',
         ];
     }
 }

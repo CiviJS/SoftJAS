@@ -10,6 +10,11 @@ class InventoryMovementSeeder extends Seeder
 {
     public function run(): void
     {
+        // Datos de demostración: solo sobre una base sin movimientos
+        if (\App\Models\InventoryMovement::withTrashed()->exists()) {
+            return;
+        }
+
         $armenia = Product::where('name', 'Bultos de Armenia')->first();
         $polypack = Product::where('name', 'Polypack')->first();
         $hdpe = RawMaterial::where('name', 'Polietileno de Alta Densidad (HDPE)')->first();

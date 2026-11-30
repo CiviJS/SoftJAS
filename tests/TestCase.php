@@ -11,5 +11,8 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         config(['session.driver' => 'array']);
+
+        // Las vistas usan @vite/@fonts: en pruebas no exigimos el build de public/build
+        $this->withoutVite();
     }
 }

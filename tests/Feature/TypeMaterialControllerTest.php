@@ -118,4 +118,70 @@ class TypeMaterialControllerTest extends TestCase
     }
     
 
+
+    public function test_update_allows_keeping_the_same_name()
+    {
+        $user = User::factory()->create();
+        $type = TypeMaterial::factory()->create(['name' => 'Resinas', 'slug' => 'resinas']);
+
+        $this->actingAs($user)->put(route('type-materials.update', $type), [
+            'name' => 'Resinas',
+            'description' => 'Solo cambia la descripción',
+        ])->assertRedirect(route('type-materials.index'))->assertSessionHasNoErrors();
+
+        $this->assertSame('Solo cambia la descripción', $type->fresh()->description);
+    }
+
+    public function test_create_route_redirects_to_index_form()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('type-materials.create'))->assertRedirect(route('type-materials.index'));
+    }
+
+    public function test_edit_view_loads()
+    {
+        $user = User::factory()->create();
+        $type = TypeMaterial::factory()->create();
+
+        $this->actingAs($user)->get(route('type-materials.edit', $type))->assertOk()->assertViewHas('typeMaterial');
+    }
+
+    public function test_destroy_is_blocked_when_type_has_materials()
+    {
+        $user = User::factory()->create();
+        $material = RawMaterial::factory()->create();
+
+        $this->actingAs($user)->delete(route('type-materials.destroy', $material->type_material_id))
+            ->assertSessionHas('error');
+
+        $this->assertNotSoftDeleted('type_materials', ['id' => $material->type_material_id]);
+    }
+
+    public function test_force_delete_removes_trashed_type()
+    {
+        $user = User::factory()->create();
+        $type = TypeMaterial::factory()->create();
+        $type->delete();
+
+        $this->actingAs($user)->delete(route('type-materials.force-delete', $type->id))
+            ->assertRedirect(route('type-materials.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('type_materials', ['id' => $type->id]);
+    }
+
+    public function test_force_delete_is_blocked_while_deactivated_materials_reference_it()
+    {
+        $user = User::factory()->create();
+        $material = RawMaterial::factory()->create();
+        $material->delete();
+        $type = $material->typeMaterial;
+        $type->delete();
+
+        $this->actingAs($user)->delete(route('type-materials.force-delete', $type->id))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('type_materials', ['id' => $type->id]);
+    }
 }

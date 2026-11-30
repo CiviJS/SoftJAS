@@ -4,220 +4,124 @@
 @section('header', 'Operaciones de Almacén')
 
 @section('content')
+@php
+    // Metadatos por material para la vista previa del ingreso (no se envían al servidor)
+    $catalog = $materials->mapWithKeys(fn ($m) => [$m->id => [
+        'unit' => $m->unit_type,
+        'volumen' => (float) $m->volumen_unitario,
+        'type' => $m->typeMaterial->name ?? 'Sin clasificar',
+        'unidades' => $m->unidades,
+    ]]);
+@endphp
 
-    {{-- ─── ENCABEZADO Y CONTROL DE RETORNO ──────────────────────────────── --}}
-    <div class="flex items-center justify-between mb-8 max-w-2xl mx-auto">
-        <div>
-            <h2 class="text-xl font-semibold text-slate-800">Registrar Ingreso de Materia Prima</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Aumenta las existencias en bodega y genera un movimiento de auditoría.</p>
+<div class="mx-auto max-w-2xl"
+    x-data="{
+        catalog: @js($catalog),
+        materialId: @js((string) old('raw_material_id', request('material', ''))),
+        quantity: @js(old('quantity', '')),
+        get material() { return this.catalog[this.materialId] ?? null },
+        get unitLabel() { return this.material ? ({ kg: 'kg', l: 'L', ml: 'ml' })[this.material.unit] : '' },
+        get physical() { return this.material ? ({ kg: 'bultos', l: 'canecas', ml: 'envases' })[this.material.unit] : 'unidades' },
+        get total() {
+            const q = parseInt(this.quantity, 10);
+            return this.material && q > 0 ? (q * this.material.volumen).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : null;
+        },
+    }">
+
+    <x-page-header title="Registrar ingreso de materia prima"
+        subtitle="Aumenta las existencias en bodega y deja el movimiento en el kardex.">
+        <x-back-link :href="route('raw-materials.index')" />
+    </x-page-header>
+
+    @if($materials->isEmpty())
+        <div class="empty-state">
+            <p class="text-base font-semibold text-slate-900">No hay materiales en el catálogo</p>
+            <p class="text-sm text-slate-600">Para registrar un ingreso primero crea la ficha del material.</p>
+            <a href="{{ route('raw-materials.create') }}" class="btn btn-primary mt-2">Crear material</a>
         </div>
-        <a href="{{ route('raw-materials.index') }}"
-            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Volver
-        </a>
-    </div>
-
-    {{-- ─── FORMULARIO DE LOGÍSTICA DE ENTRADA ───────────────────────────── --}}
-    <form action="{{ route('raw-materials.store-entry') }}" method="POST" class="space-y-5 max-w-2xl mx-auto">
+    @else
+    <form action="{{ route('raw-materials.store-entry') }}" method="POST" class="panel">
         @csrf
-
-        {{-- Forzar el tipo de movimiento requerido por el Service --}}
-        <input type="hidden" name="type" value="entrada_mp">
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-
-            {{-- Cabecera del Módulo --}}
-            <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100 bg-slate-50/70">
-                <div class="w-6 h-6 rounded-md bg-indigo-100 flex items-center justify-center">
-                    <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                    </svg>
-                </div>
-                <h3 class="text-sm font-semibold text-slate-700">Manifiesto de Carga y Recepción</h3>
-            </div>
-
-            <div class="p-6 space-y-5">
-                {{-- Materia Prima que Ingresa --}}
-                <div>
-                    <label for="raw_material_id" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                        Materia Prima que Ingresa <span class="text-red-400 normal-case font-normal">*</span>
-                    </label>
-                    <div class="relative">
-                        <select name="raw_material_id" id="raw_material_id" required
-                            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-medium appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('raw_material_id') border-red-300 bg-red-50/50 @enderror">
-                            <option value="" class="text-slate-400">-- Seleccione un material del inventario --</option>
-                            @foreach($materials as $material)
-                                {{-- Agregamos 'data-type' para leer el nombre de la clasificación dinámicamente --}}
-                                <option value="{{ $material->id }}" 
-                                        data-unit="{{ $material->unit_type }}"
-                                        data-volumen="{{ $material->volumen_unitario }}" 
-                                        data-type="{{ $material->typeMaterial->name ?? 'Sin Clasificar' }}"
-                                        {{ old('raw_material_id') == $material->id ? 'selected' : '' }}>
-                                    {{ $material->name }} {{ $material->brand ? "[Marca: $material->brand]" : '' }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </div>
-                    </div>
-                    @error('raw_material_id')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                </div>
-
-                {{-- Contenedor de Información de Clasificación (Reactivo) --}}
-                <div id="type_badge_container" class="hidden flex items-center gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200/60 rounded-xl transition-all">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Clasificación:</span>
-                    <span id="text_type_material" class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">---</span>
-                </div>
-
-                {{-- Métricas de Cantidad Dinámicas (Misma Fila) --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {{-- Cantidad Física Recibida --}}
-                    <div>
-                        <label id="label_cantidad" for="unidades" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                            Cantidad de Envases <span class="text-red-400 normal-case font-normal">*</span>
-                        </label>
-                        <div class="relative rounded-lg shadow-sm">
-                            <input type="number" name="quantity" id="quantity" required min="1"
-                                value="{{ old('quantity') }}" placeholder="Ej: 10"
-                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('quantity') border-red-300 bg-red-50/50 @enderror">
-                            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
-                                <span id="badge_cantidad" class="text-xs font-semibold text-slate-400 uppercase">uds</span>
-                            </div>
-                        </div>
-                        @error('quantity')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-
-                    {{-- Volumen o Contenido Unitario Individual --}}
-                    <div>
-                        <label id="label_volumen" for="volumen_unitario" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                            Contenido por Envase <span class="text-red-400 normal-case font-normal">*</span>
-                        </label>
-                        <div class="relative rounded-lg shadow-sm">
-                            <input type="number" name="volumen_unitario" id="volumen_unitario" required step="0.01" min="0.01" 
-                                value="{{ old('volumen_unitario') }}" placeholder="Ej: 25.00"
-                                class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('volumen_unitario') border-red-300 bg-red-50/50 @enderror">
-                            <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none">
-                                <span id="badge_volumen" class="text-xs font-semibold text-slate-400 uppercase">kg</span>
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Cargado automáticamente según la ficha técnica del catálogo.</p>
-                        @error('volumen_unitario')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-                </div>
-
-                {{-- Origen e Historial Temporal (Misma Fila) --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {{-- Origen / Proveedor --}}
-                    <div>
-                        <label for="destination_or_source" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                            Origen / Proveedor <span class="text-red-400 normal-case font-normal">*</span>
-                        </label>
-                        <input type="text" name="destination_or_source" id="destination_or_source" required
-                            value="{{ old('destination_or_source') }}" placeholder="Ej: Esenttia, Sabic, Lote X"
-                            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('destination_or_source') border-red-300 bg-red-50/50 @enderror">
-                        @error('destination_or_source')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-
-                    {{-- Fecha de Recepción --}}
-                    <div>
-                        <label for="movement_date" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                            Fecha de Recepción <span class="text-red-400 normal-case font-normal">*</span>
-                        </label>
-                        <input type="date" name="movement_date" id="movement_date" required
-                            value="{{ old('movement_date', date('Y-m-d')) }}"
-                            class="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-data focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all @error('movement_date') border-red-300 bg-red-50/50 @enderror">
-                        @error('movement_date')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                    </div>
-                </div>
-
-                {{-- Notas u Observaciones --}}
-                <div>
-                    <label for="notes" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
-                        Notas u Observaciones <span class="normal-case font-normal text-slate-400 ml-1">Opcional</span>
-                    </label>
-                    <textarea name="notes" id="notes" rows="3"
-                        placeholder="Detalles del estado de la carga, número de factura o remisión..."
-                        class="w-full px-3.5 py-3 text-sm bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all resize-none leading-relaxed @error('notes') border-red-300 @enderror">{{ old('notes') }}</textarea>
-                    @error('notes')<p class="mt-1.5 text-xs text-red-500">{{ $message }}</p>@enderror
-                </div>
-            </div>
+        <div class="panel-header">
+            <h3 class="panel-title flex items-center gap-2">
+                @include('inventory_movements.partials.type-icon', ['type' => 'entrada_mp', 'size' => 'sm'])
+                Recepción de carga
+            </h3>
         </div>
 
-        {{-- ─── BOTONES DE ACCIÓN PRINCIPALES ────────────────────────────────── --}}
-        <div class="flex items-center justify-between pt-2">
-            <a href="{{ route('raw-materials.index') }}"
-                class="text-sm font-medium text-slate-500 hover:text-slate-700 transition-colors">
-                Cancelar
-            </a>
-            <button type="submit"
-                class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 active:scale-95 transition-all shadow-md shadow-indigo-500/20 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                </svg>
-                Procesar Entrada
-            </button>
+        <div class="panel-body">
+            <div>
+                <label for="raw_material_id" class="field-label">Material que ingresa <span class="field-required" aria-hidden="true">*</span></label>
+                <select name="raw_material_id" id="raw_material_id" required x-model="materialId" class="field-input"
+                    @error('raw_material_id') aria-invalid="true" aria-describedby="raw_material_id-error" @enderror>
+                    <option value="">Elige un material del catálogo</option>
+                    @foreach($materials as $material)
+                        <option value="{{ $material->id }}" @selected(old('raw_material_id') == $material->id)>
+                            {{ $material->name }}{{ $material->brand ? ' · ' . $material->brand : '' }}
+                        </option>
+                    @endforeach
+                </select>
+                <x-field-error name="raw_material_id" />
+
+                <p x-cloak x-show="material" class="field-hint">
+                    <span x-text="material?.type"></span> ·
+                    <span x-text="(material?.volumen ?? '') + ' ' + unitLabel + ' por unidad'"></span> ·
+                    en bodega: <span class="tabular" x-text="material?.unidades"></span> <span x-text="physical"></span>
+                </p>
+            </div>
+
+            <div>
+                <label for="quantity" class="field-label">
+                    Cantidad recibida (<span x-text="physical">unidades</span>) <span class="field-required" aria-hidden="true">*</span>
+                </label>
+                <div class="relative sm:max-w-60">
+                    <input type="number" name="quantity" id="quantity" required min="1" step="1" inputmode="numeric"
+                        x-model="quantity" value="{{ old('quantity') }}" placeholder="10" class="field-input pr-20 font-data"
+                        @error('quantity') aria-invalid="true" aria-describedby="quantity-error" @enderror>
+                    <span class="field-suffix" x-text="physical">uds</span>
+                </div>
+                <x-field-error name="quantity" />
+            </div>
+
+            {{-- Vista previa del total neto (cálculo idéntico al del servidor: cantidad × contenido) --}}
+            <div x-cloak x-show="total" aria-live="polite"
+                class="flex items-center justify-between gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm">
+                <span class="text-brand-800">Total neto que ingresa</span>
+                <span class="font-semibold text-brand-800 tabular" x-text="total + ' ' + unitLabel"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="destination_or_source" class="field-label">Origen / proveedor <span class="field-required" aria-hidden="true">*</span></label>
+                    <input type="text" name="destination_or_source" id="destination_or_source" required maxlength="255"
+                        value="{{ old('destination_or_source') }}" placeholder="Ej: Esenttia, lote 2231" class="field-input"
+                        @error('destination_or_source') aria-invalid="true" aria-describedby="destination_or_source-error" @enderror>
+                    <x-field-error name="destination_or_source" />
+                </div>
+
+                <div>
+                    <label for="movement_date" class="field-label">Fecha de recepción <span class="field-required" aria-hidden="true">*</span></label>
+                    <input type="date" name="movement_date" id="movement_date" required max="{{ now()->toDateString() }}"
+                        value="{{ old('movement_date', now()->toDateString()) }}" class="field-input font-data"
+                        @error('movement_date') aria-invalid="true" aria-describedby="movement_date-error" @enderror>
+                    <x-field-error name="movement_date" />
+                </div>
+            </div>
+
+            <div>
+                <label for="notes" class="field-label">Notas <span class="field-optional">Opcional</span></label>
+                <textarea name="notes" id="notes" rows="3" maxlength="1000"
+                    placeholder="Estado de la carga, número de factura o remisión…" class="field-input resize-y"
+                    @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror>{{ old('notes') }}</textarea>
+                <x-field-error name="notes" />
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ route('raw-materials.index') }}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Procesar ingreso</button>
+            </div>
         </div>
     </form>
-
-    {{-- ─── MOTOR JAVASCRIPT REACTIVO PARA LA PLANTA ─────────────────────── --}}
-    <script>
-        document.getElementById('raw_material_id').addEventListener('change', function () {
-            const selectedOption = this.options[this.selectedIndex];
-            const badgeContainer = document.getElementById('type_badge_container');
-            const typeText = document.getElementById('text_type_material');
-
-            if (!selectedOption || selectedOption.value === "") {
-                document.getElementById('volumen_unitario').value = "";
-                document.getElementById('badge_cantidad').textContent = "uds";
-                document.getElementById('badge_volumen').textContent = "uds";
-                document.getElementById('label_cantidad').innerHTML = 'Cantidad de Envases <span class="text-red-400">*</span>';
-                document.getElementById('label_volumen').innerHTML = 'Contenido Unitario <span class="text-red-400">*</span>';
-                
-                badgeContainer.classList.add('hidden');
-                return;
-            }
-
-            // Extraer metadata técnica (incluyendo la clasificación dinámica)
-            const unitType = selectedOption.getAttribute('data-unit');
-            const defaultVolumen = selectedOption.getAttribute('data-volumen');
-            const materialType = selectedOption.getAttribute('data-type');
-
-            // Inyectar el volumen e información de tipo
-            document.getElementById('volumen_unitario').value = defaultVolumen;
-            typeText.textContent = materialType;
-            badgeContainer.classList.remove('hidden');
-
-            // Configurar dinámicamente las etiquetas de texto según el sistema métrico
-            const labelCantidad = document.getElementById('label_cantidad');
-            const labelVolumen = document.getElementById('label_volumen');
-            const badgeCantidad = document.getElementById('badge_cantidad');
-            const badgeVolumen = document.getElementById('badge_volumen');
-
-            if (unitType === 'kg') {
-                labelCantidad.innerHTML = 'Cantidad de Bultos <span class="text-red-400">*</span>';
-                labelVolumen.innerHTML = 'Peso por Bulto <span class="text-red-400">*</span>';
-                badgeCantidad.textContent = 'blt';
-                badgeVolumen.textContent = 'kg';
-            } else if (unitType === 'l') {
-                labelCantidad.innerHTML = 'Cantidad de Canecas/Tambores <span class="text-red-400">*</span>';
-                labelVolumen.innerHTML = 'Contenido por Caneca <span class="text-red-400">*</span>';
-                badgeCantidad.textContent = 'cnc';
-                badgeVolumen.textContent = 'l';
-            } else if (unitType === 'ml') {
-                labelCantidad.innerHTML = 'Cantidad de Envases <span class="text-red-400">*</span>';
-                labelVolumen.innerHTML = 'Contenido por Envase <span class="text-red-400">*</span>';
-                badgeCantidad.textContent = 'env';
-                badgeVolumen.textContent = 'ml';
-            }
-        });
-
-        document.getElementById('raw_material_id').dispatchEvent(new Event('change'));
-    </script>
-
+    @endif
+</div>
 @endsection

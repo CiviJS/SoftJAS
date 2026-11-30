@@ -30,7 +30,25 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // Por defecto administrador: las pruebas de catálogo necesitan ese permiso
+            'role' => User::ADMIN,
+            'is_active' => true,
         ];
+    }
+
+    public function superadmin(): static
+    {
+        return $this->state(fn () => ['role' => User::SUPERADMIN]);
+    }
+
+    public function operador(): static
+    {
+        return $this->state(fn () => ['role' => User::OPERADOR]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['is_active' => false]);
     }
 
     /**

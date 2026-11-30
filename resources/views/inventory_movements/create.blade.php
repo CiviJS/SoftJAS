@@ -4,115 +4,119 @@
 @section('header', 'Operaciones de Inventario')
 
 @section('content')
+@php
+    $types = [
+        'salida_mp' => ['Consumo de materia prima', 'Sale de bodega hacia producción', 'Destino (turno / máquina)', 'Ej: Turno noche, Extrusora 3'],
+        'entrada_pt' => ['Producción terminada', 'Entra producto a la bodega de despacho', 'Origen (línea / turno)', 'Ej: Línea 2, turno día'],
+        'salida_pt' => ['Despacho a cliente', 'Sale producto terminado de la bodega', 'Destino (cliente)', 'Ej: Cliente Armenia'],
+    ];
+    // Prellenado desde los accesos rápidos (?tipo=…&producto=…|material=…)
+    $requestedType = array_key_exists(request('tipo'), $types) ? request('tipo') : null;
+    $oldType = old('type', $requestedType);
+    $selectedId = old('id', request('producto', request('material')));
+@endphp
 
-    <div class="flex items-center justify-between mb-8">
-        <div>
-            <h2 class="text-xl font-semibold text-slate-800">Registrar Movimiento</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Afecta los niveles de stock de forma automática.</p>
-        </div>
-        <a href="{{ route('inventory.movements.index') }}"
-            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-all">
-            Volver
-        </a>
-    </div>
+<div class="mx-auto max-w-2xl" x-data="{ type: @js($oldType ?? ''), labels: @js(collect($types)->map(fn ($t) => [$t[2], $t[3]])) }">
 
-    <form action="{{ route('inventory.movements.store') }}" method="POST" class="space-y-5" id="movementForm">
+    <x-page-header title="Registrar movimiento"
+        subtitle="Actualiza el stock de inmediato y queda en el kardex. Para ingresos o desechos de materia prima usa sus formularios propios.">
+        <x-back-link :href="route('inventory.movements.index')" />
+    </x-page-header>
+
+    <form action="{{ route('inventory.movements.store') }}" method="POST" class="space-y-5">
         @csrf
-        {{-- Campo oculto que recibirá el ID final --}}
-        <input type="hidden" name="id" id="final_id">
 
-        {{-- PASO 1: Tipo de operación --}}
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-6">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                @foreach(['salida_mp' => 'Consumo MP', 'entrada_pt' => 'Producción PT', 'salida_pt' => 'Despacho PT'] as $val => $label)
-                    <label class="relative cursor-pointer">
-                        <input type="radio" name="type" value="{{ $val }}" class="peer sr-only" onchange="toggleFormFields()" {{ old('type') === $val ? 'checked' : '' }} required>
-                        <div class="flex flex-col gap-2 p-4 rounded-xl border-2 border-slate-200 bg-white peer-checked:border-indigo-500 peer-checked:bg-indigo-50 hover:border-slate-300 transition-all text-center">
-                            <p class="text-sm font-semibold text-slate-700">{{ $label }}</p>
-                        </div>
+        <fieldset class="panel p-5 sm:p-6">
+            <legend class="sr-only">Tipo de operación</legend>
+            <p class="field-label" aria-hidden="true">Tipo de operación <span class="field-required">*</span></p>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                @foreach($types as $value => [$label, $help])
+                    <label class="relative">
+                        <input type="radio" name="type" value="{{ $value }}" x-model="type" required class="peer sr-only" @checked($oldType === $value)>
+                        <span class="choice items-start text-left peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500">
+                            @include('inventory_movements.partials.type-icon', ['type' => $value, 'size' => 'sm'])
+                            <span>{{ $label }}</span>
+                            <span class="text-xs font-normal text-slate-600">{{ $help }}</span>
+                        </span>
                     </label>
                 @endforeach
             </div>
-        </div>
+            <x-field-error name="type" />
+        </fieldset>
 
-        {{-- PASO 2: Recursos (Condicionales) --}}
-        <div id="section_raw_material_card" style="display:none">
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Materia Prima <span class="text-red-400">*</span></label>
-            <select id="raw_material_id" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg">
-                <option value="">— Seleccione —</option>
-                @foreach($materials as $m)<option value="{{ $m->id }}">{{ $m->name }}</option>@endforeach
-            </select>
-        </div>
-
-        <div id="section_product_card" style="display:none">
-            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Producto Terminado <span class="text-red-400">*</span></label>
-            <select id="product_id" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg">
-                <option value="">— Seleccione —</option>
-                @foreach($products as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach
-            </select>
-        </div>
-
-        {{-- PASO 3: Cantidades y Detalles --}}
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden p-6 space-y-5">
-            <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Cantidad<span class="text-red-400">*</span></label>
-                <input type="number" name="quantity" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg" placeholder="0">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                    <label id="label_dest" class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Origen / Destino <span class="text-red-400">*</span></label>
-                    <input type="text" name="destination_or_source" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg" placeholder="Ej: Turno Noche / Cliente X">
+        <div class="panel" x-cloak x-show="type">
+            <div class="panel-body">
+                {{-- Solo uno de los dos selects está habilitado (los deshabilitados no se envían) --}}
+                <div x-show="type === 'salida_mp'">
+                    <label for="raw_material_id" class="field-label">Materia prima <span class="field-required" aria-hidden="true">*</span></label>
+                    <select name="id" id="raw_material_id" class="field-input" :disabled="type !== 'salida_mp'" :required="type === 'salida_mp'"
+                        @error('id') aria-invalid="true" aria-describedby="id-error" @enderror>
+                        <option value="">Elige el material</option>
+                        @foreach($materials as $m)
+                            <option value="{{ $m->id }}" @selected($oldType === 'salida_mp' && $selectedId == $m->id)>
+                                {{ $m->name }} — {{ $m->unidades }} uds disponibles
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
+
+                <div x-show="type === 'entrada_pt' || type === 'salida_pt'">
+                    <label for="product_id" class="field-label">Producto terminado <span class="field-required" aria-hidden="true">*</span></label>
+                    <select name="id" id="product_id" class="field-input" :disabled="type === 'salida_mp'" :required="type !== 'salida_mp'"
+                        @error('id') aria-invalid="true" aria-describedby="id-error" @enderror>
+                        <option value="">Elige el producto</option>
+                        @foreach($products as $p)
+                            <option value="{{ $p->id }}" @selected($oldType !== 'salida_mp' && $selectedId == $p->id)>
+                                {{ $p->name }} ({{ $p->specification }}) — {{ $p->stock_bultos }} bultos
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <x-field-error name="id" />
+
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="quantity" class="field-label">
+                            Cantidad (<span x-text="type === 'salida_mp' ? 'unidades' : 'bultos'">unidades</span>) <span class="field-required" aria-hidden="true">*</span>
+                        </label>
+                        <input type="number" name="quantity" id="quantity" required min="1" step="1" inputmode="numeric"
+                            value="{{ old('quantity') }}" placeholder="0" class="field-input font-data"
+                            @error('quantity') aria-invalid="true" aria-describedby="quantity-error" @enderror>
+                        <x-field-error name="quantity" />
+                    </div>
+
+                    <div>
+                        <label for="movement_date" class="field-label">Fecha <span class="field-required" aria-hidden="true">*</span></label>
+                        <input type="date" name="movement_date" id="movement_date" required max="{{ now()->toDateString() }}"
+                            value="{{ old('movement_date', now()->toDateString()) }}" class="field-input font-data"
+                            @error('movement_date') aria-invalid="true" aria-describedby="movement_date-error" @enderror>
+                        <x-field-error name="movement_date" />
+                    </div>
+                </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Fecha <span class="text-red-400">*</span></label>
-                    <input type="date" name="movement_date" required value="{{ date('Y-m-d') }}" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg">
+                    <label for="destination_or_source" class="field-label">
+                        <span x-text="labels[type]?.[0] ?? 'Origen / destino'">Origen / destino</span> <span class="field-required" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text" name="destination_or_source" id="destination_or_source" required maxlength="255"
+                        value="{{ old('destination_or_source') }}" :placeholder="labels[type]?.[1] ?? ''" class="field-input"
+                        @error('destination_or_source') aria-invalid="true" aria-describedby="destination_or_source-error" @enderror>
+                    <x-field-error name="destination_or_source" />
+                </div>
+
+                <div>
+                    <label for="notes" class="field-label">Notas <span class="field-optional">Opcional</span></label>
+                    <input type="text" name="notes" id="notes" maxlength="1000" value="{{ old('notes') }}" placeholder="Ej: Lote #12345" class="field-input"
+                        @error('notes') aria-invalid="true" aria-describedby="notes-error" @enderror>
+                    <x-field-error name="notes" />
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ route('inventory.movements.index') }}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar movimiento</button>
                 </div>
             </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Notas (Opcional)</label>
-                <input type="text" name="notes" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-lg" placeholder="Ej: Lote #12345">
-            </div>
         </div>
-
-        <button type="submit" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition-all">Guardar Movimiento</button>
     </form>
-
-    <script>
-        function toggleFormFields() {
-            const type = document.querySelector('input[name="type"]:checked')?.value;
-            const rawCard = document.getElementById('section_raw_material_card');
-            const prodCard = document.getElementById('section_product_card');
-            const labelDest = document.getElementById('label_dest');
-
-            // Reset
-            [rawCard, prodCard].forEach(el => el.style.display = 'none');
-            document.getElementById('raw_material_id').required = false;
-            document.getElementById('product_id').required = false;
-
-            if (type === 'salida_mp') {
-                rawCard.style.display = 'block';
-                document.getElementById('raw_material_id').required = true;
-                labelDest.textContent = 'Destino (Turno / Máquina)';
-            } else if (type === 'entrada_pt' || type === 'salida_pt') {
-                prodCard.style.display = 'block';
-                document.getElementById('product_id').required = true;
-                labelDest.textContent = type === 'entrada_pt' ? 'Origen (Planta)' : 'Destino (Cliente)';
-            }
-        }
-
-        document.getElementById('movementForm').addEventListener('submit', function(e) {
-            const type = document.querySelector('input[name="type"]:checked')?.value;
-            const finalIdInput = document.getElementById('final_id');
-            
-            if (type === 'salida_mp') {
-                finalIdInput.value = document.getElementById('raw_material_id').value;
-            } else {
-                finalIdInput.value = document.getElementById('product_id').value;
-            }
-        });
-
-        document.addEventListener('DOMContentLoaded', toggleFormFields);
-    </script>
+</div>
 @endsection

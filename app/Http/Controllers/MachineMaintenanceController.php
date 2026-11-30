@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Services\MaintenanceService;
 use App\Services\MachineService;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Services\RawMaterialService;
 use App\Http\Requests\MachineMaintenance\MachinaMaintenanceRequest;
+
 class MachineMaintenanceController extends Controller
 {
+    // Clasificación de materia prima de la que se listan los lubricantes (coincidencia por slug)
+    private const OIL_TYPE = 'lubricantes';
+
     protected $rawmaterials;
     protected $maintenanceService;
     protected $machineService;
@@ -23,16 +27,25 @@ class MachineMaintenanceController extends Controller
         $this->maintenanceService = $maintenanceService;
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $maintenances = $this->maintenanceService->getHistory();
-        return view('maintenances.index', compact('maintenances'));
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'maquina' => 'nullable|integer',
+            'tipo' => 'nullable|in:Preventivo,Correctivo,Calibracion,Otro',
+        ]);
+
+        $maintenances = $this->maintenanceService->getHistory($filters);
+        $counts = $this->maintenanceService->getTypeCounts($filters);
+        $machines = $this->machineService->getAllMachines();
+
+        return view('maintenances.index', compact('maintenances', 'counts', 'machines', 'filters'));
     }
 
     public function create(): View
     {
         $machines = $this->machineService->getAllMachines();
-        $oils = $this->rawmaterials->getMaterialsByType('lubricantes & aceites');
+        $oils = $this->rawmaterials->getMaterialsByType(self::OIL_TYPE);
         return view('maintenances.create', compact('machines', 'oils'));
     }
 
@@ -40,8 +53,8 @@ class MachineMaintenanceController extends Controller
     {
         $validated = $request->validated();
 
-        if ($validated['cambio_de_aceite']) {
-            $validated['unidades'] = $validated['unidades_aceite'];
+        if (empty($validated['responsible'])) {
+            $validated['responsible'] = $request->user()->name;
         }
 
         try {

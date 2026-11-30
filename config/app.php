@@ -78,11 +78,11 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'es'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
-    'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+    'faker_locale' => env('APP_FAKER_LOCALE', 'es_ES'),
 
     /*
     |--------------------------------------------------------------------------
@@ -96,6 +96,20 @@ return [
     */
 
     'cipher' => 'AES-256-CBC',
+
+    /*
+    |--------------------------------------------------------------------------
+    | SoftJAS: administrador inicial
+    |--------------------------------------------------------------------------
+    | Leído por Database\Seeders\UserSeeder. Se define aquí (y no con env() en el
+    | seeder) porque tras "php artisan config:cache" env() deja de leer el .env.
+    */
+
+    'admin' => [
+        'name' => env('ADMIN_NAME', 'Administrador Planta'),
+        'email' => env('ADMIN_EMAIL', 'admin@planta.com'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
 
     'key' => env('APP_KEY'),
 

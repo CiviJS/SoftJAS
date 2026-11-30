@@ -10,6 +10,11 @@ class RawMaterialSeeder extends Seeder
 {
     public function run(): void
     {
+        // Datos de demostración: solo sobre un catálogo vacío
+        if (RawMaterial::withTrashed()->exists()) {
+            return;
+        }
+
         $resina = TypeMaterial::firstOrCreate(['name' => 'Resinas de Extrusión'], ['slug' => 'resinas-de-extrusion']);
         $lubricante = TypeMaterial::firstOrCreate(['name' => 'Lubricantes y Químicos'], ['slug' => 'lubricantes-de-mantenimiento']);
         $consumible = TypeMaterial::firstOrCreate(['name' => 'Consumibles de Mantenimiento'], ['slug' => 'consumibles-de-mantenimiento']);

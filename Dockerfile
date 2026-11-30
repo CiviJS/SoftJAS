@@ -10,10 +10,15 @@ RUN apk add --no-cache \
     git \
     bash \
     postgresql-dev \
+    libjpeg-turbo-dev \
+    libwebp-dev \
     nodejs \
     npm
 
-RUN docker-php-ext-install zip pdo pdo_pgsql
+# GD con JPEG y WebP: optimización de fotos de maquinaria (MachineImageService)
+# exif: corrige la orientación de fotos de celular. opcache: el .ini de abajo lo configura.
+RUN docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install zip pdo pdo_pgsql gd exif opcache
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
@@ -44,7 +49,10 @@ RUN apk add --no-cache \
     supervisor \
     bash \
     libzip \
-    libpq
+    libpq \
+    libpng \
+    libjpeg-turbo \
+    libwebp
 
 COPY --from=builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
 COPY --from=builder /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
@@ -63,6 +71,14 @@ RUN { \
     echo 'opcache.fast_shutdown=1'; \
     echo 'opcache.enable_cli=1'; \
 } > /usr/local/etc/php/conf.d/opcache-recommended.ini
+
+# Subida de fotos: el navegador ya las comprime, 8 MB cubre el caso sin compresión
+RUN { \
+    echo 'upload_max_filesize=8M'; \
+    echo 'post_max_size=10M'; \
+    echo 'memory_limit=256M'; \
+    echo 'expose_php=Off'; \
+} > /usr/local/etc/php/conf.d/softjas.ini
 
 RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache
 

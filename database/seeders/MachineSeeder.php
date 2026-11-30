@@ -9,8 +9,11 @@ class MachineSeeder extends Seeder
 {
     public function run(): void
     {
-        // Limpiamos la tabla de forma segura
-        Machine::query()->delete();
+        // Datos de demostración: si ya hay máquinas no se tocan (nunca borrar equipos reales)
+        if (Machine::withTrashed()->exists()) {
+            $this->command?->info('MachineSeeder: ya existen máquinas, se omite.');
+            return;
+        }
 
         // 1. CREAR 22 MÁQUINAS ACTIVAS (Al día)
         Machine::factory()->count(22)->create([

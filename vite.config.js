@@ -9,8 +9,13 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                // Tipografía de interfaz: técnica, legible y con cifras tabulares (Operate)
+                bunny('IBM Plex Sans', {
+                    weights: [400, 500, 600, 700],
+                }),
+                // Solo para cifras, medidas y especificaciones
+                bunny('IBM Plex Mono', {
+                    weights: [400, 500],
                 }),
             ],
         }),

@@ -12,26 +12,17 @@ class TypeMaterialService
 {
     public function getAllTypes(): Collection
     {
-        return DB::transaction(
-            fn() =>
-            TypeMaterial::orderBy('name', 'asc')->get()
-        );
+        return TypeMaterial::withCount('rawMaterials')->orderBy('name', 'asc')->get();
     }
 
     public function getTrashedTypes(): Collection
     {
-        return DB::transaction(
-            fn() =>
-            TypeMaterial::onlyTrashed()->orderBy('deleted_at', 'desc')->get()
-        );
+        return TypeMaterial::onlyTrashed()->orderBy('deleted_at', 'desc')->get();
     }
 
     public function findById(int $id): TypeMaterial
     {
-        return DB::transaction(
-            fn() =>
-            TypeMaterial::findOrFail($id)
-        );
+        return TypeMaterial::findOrFail($id);
     }
 
     public function createType(array $data): TypeMaterial
@@ -73,7 +64,6 @@ class TypeMaterialService
         });
     }
 
-    // Por si quieres meter restore
     public function restoreType(TypeMaterial $typeMaterial): bool
     {
         return DB::transaction(function () use ($typeMaterial) {
@@ -85,6 +75,11 @@ class TypeMaterialService
     public function forceDeleteType(TypeMaterial $typeMaterial): bool
     {
         return DB::transaction(function () use ($typeMaterial) {
+            // La FK raw_materials.type_material_id es RESTRICT: incluso materiales desactivados
+            // (soft delete) siguen referenciando el tipo y el borrado físico fallaría en la BD.
+            if ($typeMaterial->rawMaterials()->withTrashed()->exists()) {
+                throw new Exception("No se puede eliminar definitivamente: hay materiales (activos o desactivados) que aún usan esta clasificación.");
+            }
 
             return $typeMaterial->forceDelete();
         });

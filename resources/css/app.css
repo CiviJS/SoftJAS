@@ -2,8 +2,379 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../js';
 
+/* ═══════════════════════════════════════════════════════════════════════
+   TOKENS DE DISEÑO — SoftJAS
+   Cambiar el acento de toda la app = cambiar las variables --color-brand-*.
+   Semánticos: ok (operativo / stock estable), warn (próximo / mantenimiento),
+   danger (vencido / crítico / inactiva), info (tipo de tarea, datos neutros).
+   ═══════════════════════════════════════════════════════════════════════ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* IBM Plex: tipografía técnica de origen industrial, con cifras tabulares (autoalojada, ver vite.config.js) */
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    /* Mono solo para datos y medidas (cantidades, fechas, especificaciones) */
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+    /* Marca: azul petróleo (planta, agua de enfriamiento, acero). Cambiar aquí = cambiar toda la app. */
+    --color-brand-50: oklch(0.975 0.012 205);
+    --color-brand-100: oklch(0.945 0.03 205);
+    --color-brand-200: oklch(0.89 0.055 207);
+    --color-brand-300: oklch(0.8 0.085 210);
+    --color-brand-400: oklch(0.69 0.11 213);
+    --color-brand-500: oklch(0.58 0.115 216);
+    --color-brand-600: oklch(0.5 0.105 219);
+    --color-brand-700: oklch(0.43 0.09 221);
+    --color-brand-800: oklch(0.365 0.075 223);
+    --color-brand-900: oklch(0.3 0.06 225);
+    --color-brand-950: oklch(0.2 0.04 228);
+
+    /*
+     * Neutros "grafito": se redefine la escala slate de Tailwind con un tinte frío mínimo
+     * que armoniza con el petróleo. Todas las vistas que usan slate-* heredan el cambio.
+     * Contraste verificado: slate-500 sobre blanco ≈ 4,7:1 · slate-600 ≈ 6,9:1.
+     */
+    --color-slate-50: oklch(0.985 0.003 230);
+    --color-slate-100: oklch(0.965 0.005 230);
+    --color-slate-200: oklch(0.925 0.008 230);
+    --color-slate-300: oklch(0.87 0.011 230);
+    --color-slate-400: oklch(0.71 0.015 230);
+    --color-slate-500: oklch(0.555 0.018 232);
+    --color-slate-600: oklch(0.45 0.02 234);
+    --color-slate-700: oklch(0.37 0.021 236);
+    --color-slate-800: oklch(0.28 0.02 238);
+    --color-slate-900: oklch(0.21 0.018 240);
+    --color-slate-950: oklch(0.15 0.015 240);
+
+    --color-canvas: oklch(0.972 0.005 225);
+
+    /* Animaciones (duraciones cortas: nunca retrasan el cambio de vista) */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --animate-enter: enter-up 260ms var(--ease-out-expo) both;
+    --animate-pop: pop-in 180ms var(--ease-out-expo) both;
+
+    @keyframes enter-up {
+        from { opacity: 0.001; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes pop-in {
+        from { opacity: 0.001; transform: scale(0.97); }
+        to { opacity: 1; transform: none; }
+    }
+
+    --color-ok-50: var(--color-emerald-50);
+    --color-ok-200: var(--color-emerald-200);
+    --color-ok-500: var(--color-emerald-500);
+    --color-ok-700: var(--color-emerald-700);
+    --color-ok-800: var(--color-emerald-800);
+
+    --color-warn-50: var(--color-amber-50);
+    --color-warn-200: var(--color-amber-200);
+    --color-warn-400: var(--color-amber-400);
+    --color-warn-500: var(--color-amber-500);
+    --color-warn-800: var(--color-amber-800);
+
+    --color-danger-50: var(--color-rose-50);
+    --color-danger-200: var(--color-rose-200);
+    --color-danger-500: var(--color-rose-500);
+    --color-danger-600: var(--color-rose-600);
+    --color-danger-700: var(--color-rose-700);
+    --color-danger-800: var(--color-rose-800);
+
+    /* Series de gráficas (validadas para daltonismo: ΔE CVD 26.6). Texto nunca en estos colores. */
+    --color-chart-in: #257de0;
+    --color-chart-out: #f47230;
+
+    --color-info-50: var(--color-sky-50);
+    --color-info-200: var(--color-sky-200);
+    --color-info-800: var(--color-sky-800);
+}
+
+/* ─── Superficies del navegador ────────────────────────────────────────── */
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-canvas font-sans text-slate-900 antialiased;
+        accent-color: var(--color-brand-600);
+        font-feature-settings: 'ss01' on;
+    }
+
+    ::selection {
+        background: var(--color-brand-100);
+        color: var(--color-brand-800);
+    }
+
+    input, textarea {
+        caret-color: var(--color-brand-600);
+    }
+
+    /* Foco visible y consistente en TODA la app (teclado) */
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+
+    a {
+        text-underline-offset: 3px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--color-slate-100); }
+    ::-webkit-scrollbar-thumb { background: var(--color-slate-300); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--color-slate-400); }
+}
+
+/* ─── Componentes ──────────────────────────────────────────────────────── */
+@layer components {
+    /* Cifras y medidas: dígitos de ancho fijo para que las columnas alineen */
+    .font-data {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Encabezado de página */
+    .page-header {
+        @apply mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+    }
+    .page-title {
+        @apply text-xl font-semibold tracking-tight text-balance text-slate-900;
+    }
+    .page-subtitle {
+        @apply mt-1 max-w-2xl text-sm text-slate-600;
+    }
+    .page-actions {
+        @apply flex flex-wrap items-center gap-2;
+    }
+
+    /* Botones: una sola forma (rounded-lg), alto mínimo 40px para táctil */
+    .btn {
+        @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn-sm {
+        @apply min-h-8 px-3 py-1.5 text-xs;
+    }
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+    }
+    .btn-secondary {
+        @apply border border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50;
+    }
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+    }
+    .btn-danger {
+        @apply border border-danger-200 bg-danger-50 text-danger-700 hover:border-danger-500 hover:bg-danger-500 hover:text-white;
+    }
+    .btn-icon {
+        @apply inline-flex size-9 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent;
+    }
+
+    /* Paneles */
+    .panel {
+        @apply rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)];
+    }
+    .panel-header {
+        @apply flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 sm:px-6;
+    }
+    .panel-title {
+        @apply text-sm font-semibold text-slate-800;
+    }
+    .panel-body {
+        @apply space-y-5 p-5 sm:p-6;
+    }
+
+    /* Formularios */
+    .field-label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+    .field-required {
+        @apply text-danger-600;
+    }
+    .field-optional {
+        @apply ml-1 text-xs font-normal text-slate-500;
+    }
+    .field-input {
+        @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 focus:outline-none disabled:bg-slate-100 read-only:bg-slate-50 read-only:text-slate-600;
+    }
+    .field-input[aria-invalid='true'] {
+        @apply border-danger-500 bg-danger-50/40 focus:ring-danger-500/25;
+    }
+    .field-hint {
+        @apply mt-1.5 text-xs text-slate-500;
+    }
+    .field-error {
+        @apply mt-1.5 text-xs font-medium text-danger-700;
+    }
+    .field-suffix {
+        @apply pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-medium text-slate-500;
+    }
+    .form-actions {
+        @apply flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between;
+    }
+
+    /* Tarjeta de opción (radio) */
+    .choice {
+        @apply flex h-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-slate-200 bg-white p-3.5 text-center text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300;
+    }
+
+    /* Insignias de estado */
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
+    }
+    .badge-neutral { @apply border-slate-200 bg-slate-50 text-slate-700; }
+    .badge-brand   { @apply border-brand-200 bg-brand-50 text-brand-700; }
+    .badge-ok      { @apply border-ok-200 bg-ok-50 text-ok-800; }
+    .badge-warn    { @apply border-warn-200 bg-warn-50 text-warn-800; }
+    .badge-danger  { @apply border-danger-200 bg-danger-50 text-danger-800; }
+    .badge-info    { @apply border-info-200 bg-info-50 text-info-800; }
+
+    .dot {
+        @apply inline-block size-1.5 shrink-0 rounded-full;
+    }
+
+    /* Lista de datos clave/valor dentro de tarjetas */
+    .data-list {
+        @apply divide-y divide-slate-100 text-sm;
+    }
+    .data-list > div {
+        @apply flex items-center justify-between gap-3 py-2;
+    }
+    .data-list dt {
+        @apply text-slate-600;
+    }
+    .data-list dd {
+        @apply text-right font-medium text-slate-900;
+    }
+
+    /* Avisos (flash) */
+    .alert {
+        @apply flex items-start gap-3 rounded-lg border px-4 py-3 text-sm;
+    }
+    .alert-success { @apply border-ok-200 bg-ok-50 text-ok-800; }
+    .alert-error   { @apply border-danger-200 bg-danger-50 text-danger-800; }
+
+    /* Estados vacíos */
+    .empty-state {
+        @apply col-span-full flex flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center;
+    }
+}
+
+/* ─── Layout: barra lateral ────────────────────────────────────────────── */
+/* Sin JS: abierta en escritorio, cerrada en móvil. Alpine alterna data-sidebar en <body>. */
+.app-sidebar {
+    transform: translateX(-100%);
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.app-main {
+    transition: padding 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-sidebar='open'] .app-sidebar {
+    transform: none;
+}
+@media (min-width: 1024px) {
+    .app-sidebar { transform: none; }
+    .app-main { padding-left: 16rem; }
+    [data-sidebar='closed'] .app-sidebar { transform: translateX(-100%); }
+    [data-sidebar='closed'] .app-main { padding-left: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ANIMACIONES
+   Reglas: solo transform y opacity (no recalculan el layout), duraciones de
+   140–300 ms, nada bloquea la navegación y todo se apaga con "reducir movimiento".
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Transición nativa entre páginas (Chrome/Edge/Safari 18): fundido corto del contenido.
+   La barra lateral y el encabezado no se mueven. Navegadores sin soporte: carga normal. */
+@view-transition {
+    navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 140ms;
+    animation-timing-function: var(--ease-out-expo);
+}
+.app-sidebar { view-transition-name: sidebar; }
+.app-topbar { view-transition-name: topbar; }
+
+/* Entrada escalonada del contenido de cada página (máx. ~100 ms de retraso total) */
+.page-enter > * {
+    animation: var(--animate-enter);
+}
+.page-enter > *:nth-child(2) { animation-delay: 30ms; }
+.page-enter > *:nth-child(3) { animation-delay: 55ms; }
+.page-enter > *:nth-child(4) { animation-delay: 80ms; }
+.page-enter > *:nth-child(n + 5) { animation-delay: 100ms; }
+
+/* Grillas de tarjetas: cada tarjeta entra un instante después de la anterior */
+.stagger > * {
+    animation: var(--animate-enter);
+}
+.stagger > *:nth-child(2) { animation-delay: 25ms; }
+.stagger > *:nth-child(3) { animation-delay: 50ms; }
+.stagger > *:nth-child(4) { animation-delay: 70ms; }
+.stagger > *:nth-child(5) { animation-delay: 90ms; }
+.stagger > *:nth-child(n + 6) { animation-delay: 110ms; }
+
+/* Avisos (éxito / error) */
+.alert {
+    animation: var(--animate-pop);
+}
+
+/* Botones: respuesta táctil al presionar */
+.btn, .btn-icon {
+    transition-property: color, background-color, border-color, box-shadow, transform;
+}
+.btn:active:not(:disabled), .btn-icon:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+/* Tarjetas con enlace o acciones: leve elevación al pasar el cursor */
+.panel-hover {
+    transition: transform 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo), border-color 180ms;
+}
+.panel-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -12px rgb(15 23 42 / 0.18);
+}
+
+/* Barras de la gráfica: crecen desde la línea cero */
+.chart-grow {
+    transform-box: view-box;
+    animation: chart-grow 520ms var(--ease-out-expo) both;
+}
+@keyframes chart-grow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+/* Barra de nivel de stock: se llena al aparecer */
+.meter-fill {
+    transform-origin: left;
+    animation: meter-fill 600ms var(--ease-out-expo) both;
+}
+@keyframes meter-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+/* Movimiento reducido: sin animaciones ni deslizamientos */
+@media (prefers-reduced-motion: reduce) {
+    .app-sidebar, .app-main { transition: none; }
+    .animate-pulse { animation: none; }
+    .page-enter > *, .stagger > *, .alert, .chart-grow, .meter-fill { animation: none; }
+    .btn:active, .btn-icon:active, .panel-hover:hover { transform: none; }
+    @view-transition { navigation: none; }
 }

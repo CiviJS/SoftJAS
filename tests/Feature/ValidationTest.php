@@ -137,4 +137,45 @@ class ValidationTest extends TestCase
             ->assertRedirect(route('products.create'))
             ->assertSessionHasInput('name', 'Funda azul');
     }
+
+    public function test_every_framework_validation_rule_has_a_spanish_message()
+    {
+        $flat = function (array $a, string $p = '') use (&$flat): array {
+            $o = [];
+            foreach ($a as $k => $v) {
+                if (in_array($k, ['custom', 'attributes'], true)) {
+                    continue;
+                }
+                $o += is_array($v) ? $flat($v, "$p$k.") : ["$p$k" => $v];
+            }
+
+            return $o;
+        };
+
+        $en = $flat(require base_path('vendor/laravel/framework/src/Illuminate/Translation/lang/en/validation.php'));
+        $es = $flat(require lang_path('es/validation.php'));
+
+        $this->assertSame([], array_keys(array_diff_key($en, $es)), 'Reglas sin traducir en lang/es/validation.php');
+    }
+
+    public function test_password_rules_show_spanish_messages_not_translation_keys()
+    {
+        $admin = User::factory()->superadmin()->create();
+
+        $this->actingAs($admin)->from(route('users.create'))->post(route('users.store'), [
+            'name' => 'Prueba',
+            'email' => 'prueba@planta.com',
+            'role' => User::OPERADOR,
+            'password' => '12345678',
+            'password_confirmation' => '12345678',
+        ])->assertSessionHasErrors(['password' => 'La contraseña debe tener al menos una letra.']);
+
+        $this->followRedirects($this->actingAs($admin)->from(route('users.create'))->post(route('users.store'), [
+            'name' => 'Prueba',
+            'email' => 'prueba@planta.com',
+            'role' => User::OPERADOR,
+            'password' => 'abcdefgh',
+            'password_confirmation' => 'abcdefgh',
+        ]))->assertSee('La contraseña debe tener al menos un número.')->assertDontSee('validation.');
+    }
 }

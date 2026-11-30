@@ -6,7 +6,7 @@
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-156_en_verde-16a34a)
+![Pruebas](https://img.shields.io/badge/pruebas-176_en_verde-16a34a)
 
 ---
 
@@ -152,7 +152,7 @@ php artisan test tests/Unit              # solo unitarias
 php artisan test --filter=disposal       # por nombre de prueba
 ```
 
-**156 pruebas** (60 unitarias + 96 de integración) sobre SQLite en memoria; no tocan tu base local.
+**176 pruebas** (60 unitarias + 116 de integración) sobre SQLite en memoria; no tocan tu base local.
 
 | Qué se prueba | Dónde |
 |---|---|
@@ -162,6 +162,8 @@ php artisan test --filter=disposal       # por nombre de prueba
 | Reglas de todos los formularios, con mensajes en español | `tests/Feature/ValidationTest.php` |
 | Las 17 páginas cargan con datos y con la base vacía | `tests/Feature/ViewsRenderTest.php` |
 | Los datos de demostración dejan el stock cuadrado con el kardex | `tests/Feature/SeedersConsistencyTest.php` |
+| Roles y permisos, gestión de usuarios, primer acceso, cuentas desactivadas | `tests/Feature/UsersAndRolesTest.php` |
+| Cada registro y anulación guarda quién lo hizo | `tests/Feature/TraceabilityTest.php` |
 
 ## Despliegue en Render
 
@@ -216,11 +218,11 @@ app/
 ├── Events/ · Listeners/      Cambio de aceite → descuento automático del lubricante
 ├── Http/
 │   ├── Controllers/          Orquestan cada módulo
-│   ├── Middleware/           Idempotencia (doble clic) y cabeceras de seguridad
+│   ├── Middleware/           Idempotencia (doble clic), cabeceras de seguridad, cuentas activas
 │   └── Requests/             Un FormRequest por formulario
 ├── Models/                   Eloquent + semáforos de mantenimiento
 ├── Observers/                Recalcula fechas al eliminar mantenimientos
-├── Providers/                Límite de intentos del login, paginación
+├── Providers/                Permisos por rol (Gates), límite de intentos, paginación
 └── Services/                 Lógica de negocio (kardex, catálogo, fotos, dashboard…)
 database/
 ├── migrations/               Esquema (nunca editar una migración ya aplicada)
@@ -237,7 +239,7 @@ resources/
     ├── components/           <x-page-header>, <x-search-box>, <x-filter-tabs>, <x-icon>…
     ├── vendor/pagination/    Paginación propia
     └── <módulo>/             Vistas de cada módulo y sus partials
-routes/web.php                Rutas (todas tras login, salvo /login)
+routes/web.php                Rutas (todas tras login, salvo /login y /setup)
 tests/
 ├── Unit/                     Modelos y servicios
 └── Feature/                  Controladores, seguridad, validaciones, vistas, seeders
@@ -251,9 +253,11 @@ tests/
 - Llave de idempotencia por usuario: un doble clic no registra dos veces el mismo movimiento.
 - Fotos re-codificadas en el servidor: se eliminan metadatos (GPS) y cualquier contenido que no sea imagen.
 - Sin contraseñas fijas en el código y sin scripts de terceros.
+- Roles con permisos verificados en cada ruta: superusuario, administrador y operario. Solo el superusuario gestiona cuentas.
+- Trazabilidad: cada registro guarda quién lo creó y cada anulación quién la hizo.
 - `composer audit` y `npm audit` sin vulnerabilidades conocidas.
 
-**Pendiente conocido:** todavía no hay roles; cualquier usuario autenticado tiene acceso completo. Recomendaciones y checklist de producción en [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
+Recomendaciones y checklist de producción en [docs/SEGURIDAD.md](docs/SEGURIDAD.md).
 
 ## Documentación
 

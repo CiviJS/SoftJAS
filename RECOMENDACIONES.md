@@ -1,4 +1,4 @@
-### SoftJAS — recomendaciones de desarrollo
+### POLYMERS JAS — recomendaciones de desarrollo
 
 Este archivo se movió y amplió en la carpeta `docs/`:
 

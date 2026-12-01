@@ -50,6 +50,7 @@ class InventoryMovement extends Model
         'movable_type',
         'movable_id',
         'volumen_unitario',
+        'neto',
         'cantidad',
         'destination_or_source',
         'responsible_user',
@@ -60,6 +61,7 @@ class InventoryMovement extends Model
     protected $casts = [
         'cantidad' => 'integer',
         'volumen_unitario' => 'decimal:2',
+        'neto' => 'decimal:2',
         'movement_date' => 'date:Y-m-d',
     ];
 
@@ -78,6 +80,24 @@ class InventoryMovement extends Model
     public function getRegisteredByAttribute(): string
     {
         return $this->created_by ? $this->creator->name : ($this->responsible_user ?: 'Sistema');
+    }
+
+    /**
+     * Cantidad neta movida en la unidad del material (kg, l o ml).
+     * Un ingreso por peso guarda el valor exacto en `neto`; el resto es cantidad × contenido.
+     */
+    public function getNetAmountAttribute(): float
+    {
+        return $this->neto !== null
+            ? (float) $this->neto
+            : $this->cantidad * (float) $this->volumen_unitario;
+    }
+
+    /** Ingreso registrado por peso total cuyo neto no coincide con bultos completos */
+    public function isByWeight(): bool
+    {
+        return $this->neto !== null
+            && abs((float) $this->neto - $this->cantidad * (float) $this->volumen_unitario) > 0.005;
     }
 
     public function getStatus(): bool

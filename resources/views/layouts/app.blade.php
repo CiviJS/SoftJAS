@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0d2630">
-    <title>@yield('title') · SoftJAS</title>
+    <title>@yield('title') · POLYMERS JAS</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('Cosmico.ico') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -65,7 +65,7 @@
         <div class="flex items-center gap-3 border-b border-white/8 px-5 py-4">
             <img src="{{ asset('Cosmico.ico') }}" alt="" class="size-8 shrink-0 rounded-lg">
             <div class="min-w-0">
-                <p class="text-sm font-semibold tracking-tight text-white">SoftJAS</p>
+                <p class="text-sm font-semibold tracking-tight text-white">POLYMERS JAS</p>
                 <p class="truncate text-xs text-slate-400">Control de planta</p>
             </div>
         </div>
@@ -127,7 +127,7 @@
             </div>
         @endauth
 
-        <p class="border-t border-white/8 px-4 py-2 text-center text-xs text-slate-500">SoftJAS v2.0</p>
+        <p class="border-t border-white/8 px-4 py-2 text-center text-xs text-slate-500">POLYMERS JAS v2.1</p>
     </aside>
 
     {{-- ═══════════════════ CONTENIDO ═══════════════════ --}}

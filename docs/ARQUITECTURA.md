@@ -1,4 +1,4 @@
-# Arquitectura de SoftJAS
+# Arquitectura de POLYMERS JAS
 
 ## 1. Patrón general
 
@@ -77,7 +77,7 @@ Detalle de columnas relevantes:
 
 - **raw_materials**: `unidades` (envases físicos), `volumen_unitario` (contenido de cada envase), `unit_type` (`kg` | `l` | `ml`), `stock_total` (neto), `min_alert_unidades`. Soft delete.
 - **products**: `stock_bultos`, `specification`, `notes`. Soft delete.
-- **inventory_movements**: `type` (`entrada_mp`, `salida_mp`, `salida_mantenimiento`, `entrada_pt`, `salida_pt`), `movable_type/id` (polimórfico), `cantidad`, `volumen_unitario` (congelado al momento del movimiento), `destination_or_source`, `responsible_user`, `movement_date`, `reason` (desechos), `created_by`, `annulled_by`. **Soft delete = movimiento anulado.**
+- **inventory_movements**: `type` (`entrada_mp`, `salida_mp`, `salida_mantenimiento`, `entrada_pt`, `salida_pt`), `movable_type/id` (polimórfico), `cantidad`, `volumen_unitario` (congelado al momento del movimiento), `neto` (cantidad exacta movida en la unidad del material; en un ingreso por peso es el peso declarado), `destination_or_source`, `responsible_user`, `movement_date`, `reason` (desechos), `created_by`, `annulled_by`. **Soft delete = movimiento anulado.**
 - **machines**: `type`, `status` (`activa` | `mantenimiento` | `inactiva`), frecuencias en días y fechas de último mantenimiento / cambio de aceite. Soft delete.
 - **machine_maintenances**: `type` (`Preventivo`, `Correctivo`, `Calibracion`, `Otro`), `description`, `responsible`. Soft delete.
 

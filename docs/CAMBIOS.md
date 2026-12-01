@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## v2.1 — 2026-12-02
+
+- **Nombre**: la aplicación pasa a llamarse **POLYMERS JAS**.
+- **Ingreso por peso**: cuando la remisión dice el total (ej. "5 toneladas") y no cuántos bultos llegan, el ingreso se registra por peso o volumen exacto, en kg, toneladas, L o ml. Los bultos son opcionales: si no se informan, se estiman con el contenido por envase. El kardex muestra los kilos exactos como dato principal.
+- **Carga inicial al crear un material**: el formulario de nuevo material tiene un bloque opcional "¿Llega material ahora?". La ficha y su ingreso se guardan juntos.
+- Columna `inventory_movements.neto`: cada movimiento de materia prima guarda su neto exacto; la anulación revierte ese valor. Los movimientos anteriores se completan con cantidad × contenido.
+- **Mensajes de validación**: las 80 reglas de Laravel que faltaban ya tienen su texto en español (antes salía, por ejemplo, `validation.password.letters`). `lang/es/auth.php` y `lang/es/passwords.php` nuevos.
+- **Servidor**: corrección de errores 502. Se ampliaron los búferes de encabezados de nginx (iniciar sesión con "mantener sesión iniciada") y los temporales de subida pasaron a `/tmp/nginx` (fotos de máquinas). Supervisor reinicia PHP-FPM si se cae, y los errores de nginx salen en los logs de Render.
+- Pruebas: **190 en verde**.
+
 ## v2.0 — 2026-12-01
 
 - **Roles**: superusuario (único, el primer usuario), administrador y operario. Permisos centralizados en `User::PERMISSIONS` → Gates → `can:` en rutas y `@can` en vistas. Vista **Roles y permisos** (matriz).

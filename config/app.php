@@ -99,7 +99,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | SoftJAS: administrador inicial
+    | POLYMERS JAS: administrador inicial
     |--------------------------------------------------------------------------
     | Leído por Database\Seeders\UserSeeder. Se define aquí (y no con env() en el
     | seeder) porque tras "php artisan config:cache" env() deja de leer el .env.

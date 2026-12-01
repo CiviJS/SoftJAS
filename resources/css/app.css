@@ -6,7 +6,7 @@
 @source '../js';
 
 /* ═══════════════════════════════════════════════════════════════════════
-   TOKENS DE DISEÑO — SoftJAS
+   TOKENS DE DISEÑO — POLYMERS JAS
    Cambiar el acento de toda la app = cambiar las variables --color-brand-*.
    Semánticos: ok (operativo / stock estable), warn (próximo / mantenimiento),
    danger (vencido / crítico / inactiva), info (tipo de tarea, datos neutros).

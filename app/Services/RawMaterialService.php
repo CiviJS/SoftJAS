@@ -86,10 +86,10 @@ class RawMaterialService
         return RawMaterial::findOrFail($id);
     }
 
-    public function createMaterial(array $data): bool
+    public function createMaterial(array $data): RawMaterial
     {
         return DB::transaction(function () use ($data) {
-            RawMaterial::create([
+            return RawMaterial::create([
                 'type_material_id'   => $data['type_material_id'],
                 'name'               => $data['name'],
                 'brand'              => $data['brand'] ?? null,
@@ -100,8 +100,6 @@ class RawMaterialService
                 'stock_total'        => 0.00,
                 'min_alert_unidades' => $data['min_alert_unidades'] ?? 10,
             ]);
-
-            return true;
         });
     }
 

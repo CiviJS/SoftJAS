@@ -16,7 +16,10 @@ use Exception;
  * Convención de unidades (materia prima):
  *  - unidades       = envases físicos (bultos, canecas, botes).
  *  - stock_total    = contenido neto en la MISMA unidad del material (kg, l o ml).
- *  - neto movido    = cantidad * volumen_unitario (sin conversiones).
+ *  - neto movido    = cantidad * volumen_unitario (sin conversiones), salvo en un ingreso
+ *                    por peso (`net_quantity`): ahí el neto es el peso exacto declarado y los
+ *                    bultos son los informados o, si no se conocen, el equivalente redondeado.
+ *  - Cada movimiento de materia prima guarda su neto en `neto`; la anulación revierte ese valor.
  * Producto terminado: stock_bultos.
  *
  * Todas las operaciones bloquean la fila (lockForUpdate) dentro de una transacción
@@ -111,8 +114,12 @@ class InventoryMovementService
         return DB::transaction(function () use ($data) {
             $type = $data['type'];
             $quantity = (int) ($data['quantity'] ?? 0);
+            $netQuantity = isset($data['net_quantity']) ? round((float) $data['net_quantity'], 2) : null;
 
-            if ($quantity < 1) {
+            if ($netQuantity !== null && $type !== 'entrada_mp') {
+                throw new Exception('Solo los ingresos de materia prima se pueden registrar por peso.');
+            }
+            if ($netQuantity !== null ? $netQuantity <= 0 : $quantity < 1) {
                 throw new Exception('La cantidad del movimiento debe ser mayor a cero.');
             }
 
@@ -120,11 +127,22 @@ class InventoryMovementService
 
             if (in_array($type, self::RAW_MATERIAL_TYPES, true)) {
                 $model = RawMaterial::lockForUpdate()->findOrFail($data['id']);
-                $neto = $quantity * (float) $model->volumen_unitario;
+
+                if ($netQuantity !== null) {
+                    // Por peso: el neto es exacto; si no dijeron cuántos bultos, se estiman
+                    $neto = $netQuantity;
+                    if ($quantity < 1) {
+                        $volumen = (float) $model->volumen_unitario;
+                        $quantity = $volumen > 0 ? (int) round($neto / $volumen) : 0;
+                    }
+                } else {
+                    $neto = $quantity * (float) $model->volumen_unitario;
+                }
 
                 if ($type === 'entrada_mp') {
-                    $model->increment('unidades', $quantity);
-                    $model->increment('stock_total', $neto);
+                    $model->unidades += $quantity;
+                    $model->stock_total = (float) $model->stock_total + $neto;
+                    $model->save();
                 } else {
                     if ($model->unidades < $quantity) {
                         throw new Exception("Stock insuficiente para {$model->name}. Disponible: {$model->unidades} unidades.");
@@ -155,6 +173,7 @@ class InventoryMovementService
                 'cantidad' => $quantity,
                 // Se congela el volumen unitario del momento: si la ficha cambia, la anulación sigue cuadrando
                 'volumen_unitario' => $model instanceof RawMaterial ? $model->volumen_unitario : 0,
+                'neto' => $model instanceof RawMaterial ? $neto : null,
                 'destination_or_source' => $data['destination_or_source'],
                 'responsible_user' => $data['responsible_user'] ?? 'Supervisor de Planta',
                 'notes' => $data['notes'] ?? null,
@@ -177,7 +196,7 @@ class InventoryMovementService
             }
 
             $quantity = (int) $movement->cantidad;
-            $neto = $quantity * (float) $movement->volumen_unitario;
+            $neto = $movement->net_amount;
 
             switch ($movement->type) {
                 case 'entrada_mp':
@@ -194,8 +213,9 @@ class InventoryMovementService
                 case 'salida_mantenimiento':
                 case 'desecho_mp':
                     $material = RawMaterial::withTrashed()->lockForUpdate()->findOrFail($movement->movable_id);
-                    $material->increment('unidades', $quantity);
-                    $material->increment('stock_total', $neto);
+                    $material->unidades += $quantity;
+                    $material->stock_total = (float) $material->stock_total + $neto;
+                    $material->save();
                     break;
 
                 case 'entrada_pt':

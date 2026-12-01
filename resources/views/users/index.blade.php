@@ -5,7 +5,7 @@
 
 @section('content')
 
-    <x-page-header title="Usuarios" subtitle="Personas con acceso a SoftJAS. Las cuentas no se eliminan: se desactivan, para que su nombre siga en el kardex.">
+    <x-page-header title="Usuarios" subtitle="Personas con acceso a POLYMERS JAS. Las cuentas no se eliminan: se desactivan, para que su nombre siga en el kardex.">
         <a href="{{ route('users.roles') }}" class="btn btn-ghost">Ver roles y permisos</a>
         @can('manage-users')
             <a href="{{ route('users.create') }}" class="btn btn-primary"><x-icon name="plus" /> Nuevo usuario</a>

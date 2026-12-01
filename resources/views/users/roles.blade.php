@@ -81,7 +81,7 @@
     <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div class="panel p-5">
             <h3 class="panel-title">Un solo superusuario</h3>
-            <p class="mt-1 text-sm text-slate-600">Es la primera cuenta que se creó al instalar SoftJAS. No puede perder su rol ni desactivarse, y es la única que crea cuentas nuevas.</p>
+            <p class="mt-1 text-sm text-slate-600">Es la primera cuenta que se creó al instalar POLYMERS JAS. No puede perder su rol ni desactivarse, y es la única que crea cuentas nuevas.</p>
         </div>
         <div class="panel p-5">
             <h3 class="panel-title">Trazabilidad</h3>

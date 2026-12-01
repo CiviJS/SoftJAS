@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0d2630">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title') · SoftJAS</title>
+    <title>@yield('title') · POLYMERS JAS</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('Cosmico.ico') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -18,7 +18,7 @@
         <section class="relative hidden overflow-hidden lg:flex lg:flex-col lg:justify-between lg:p-12" aria-hidden="true">
             <div class="flex items-center gap-3">
                 <img src="{{ asset('Cosmico.ico') }}" alt="" class="size-10 rounded-xl">
-                <span class="text-lg font-semibold tracking-tight text-white">SoftJAS</span>
+                <span class="text-lg font-semibold tracking-tight text-white">POLYMERS JAS</span>
             </div>
 
             <div class="max-w-md page-enter">
@@ -40,7 +40,7 @@
             <div class="w-full max-w-sm page-enter">
                 <div class="mb-8 lg:hidden">
                     <img src="{{ asset('Cosmico.ico') }}" alt="" class="mb-3 size-10 rounded-xl">
-                    <p class="text-lg font-semibold text-slate-900">SoftJAS</p>
+                    <p class="text-lg font-semibold text-slate-900">POLYMERS JAS</p>
                 </div>
                 @yield('auth-content')
             </div>

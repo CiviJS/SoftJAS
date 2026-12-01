@@ -16,6 +16,7 @@ use App\Http\Requests\RawMaterial\DisposalRawMaterialRequest;
 use App\Models\InventoryMovement;
 use Illuminate\Http\Request;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 
 class RawMaterialController extends Controller
@@ -75,7 +76,7 @@ class RawMaterialController extends Controller
             $this->movementService->registerMovement([
                 'type' => 'entrada_mp',
                 'id' => $validated['raw_material_id'],
-                'quantity' => $validated['quantity'],
+                ...$request->movementQuantities(),
                 'destination_or_source' => $validated['destination_or_source'],
                 'responsible_user' => $request->user()->name,
                 'movement_date' => $validated['movement_date'],
@@ -124,12 +125,31 @@ class RawMaterialController extends Controller
 
     public function store(RawMaterialRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
+        $initial = $request->initialStock();
 
-        $this->rawMaterialService->createMaterial($validated);
+        try {
+            // Ficha y carga inicial juntas: si el ingreso falla, el material tampoco se crea
+            DB::transaction(function () use ($request, $initial) {
+                $material = $this->rawMaterialService->createMaterial($request->materialData());
+
+                if ($initial) {
+                    $this->movementService->registerMovement($initial + [
+                        'type' => 'entrada_mp',
+                        'id' => $material->id,
+                        'responsible_user' => $request->user()->name,
+                        'movement_date' => now()->toDateString(),
+                        'notes' => 'Carga inicial al crear el material.',
+                    ]);
+                }
+            });
+        } catch (Exception $e) {
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        }
 
         return redirect()->route('raw-materials.index')
-            ->with('success', '¡Nuevo material registrado en el catálogo correctamente!');
+            ->with('success', $initial
+                ? 'Material registrado y su carga inicial quedó en el kardex.'
+                : '¡Nuevo material registrado en el catálogo correctamente!');
     }
 
 

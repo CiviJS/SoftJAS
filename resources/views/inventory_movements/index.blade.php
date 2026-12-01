@@ -105,7 +105,9 @@
                         $annulled = $movement->trashed();
                         $isProduct = $movement->movable instanceof Product;
                         $inbound = $movement->isInbound();
-                        $neto = $movement->cantidad * (float) $movement->volumen_unitario;
+                        $neto = $movement->net_amount;
+                        $byWeight = !$isProduct && $movement->isByWeight();
+                        $netLabel = number_format($neto, 2, ',', '.') . ' ' . ($unitLabels[$movement->movable->unit_type ?? ''] ?? '');
                         $unit = $isProduct ? 'bultos' : 'uds';
                         $itemParam = $isProduct ? ['producto' => $movement->movable_id] : ['material' => $movement->movable_id];
                     @endphp
@@ -143,12 +145,22 @@
                         </div>
 
                         <div class="shrink-0 text-right">
-                            <p class="text-sm font-semibold tabular {{ $annulled ? 'text-slate-400 line-through' : 'text-slate-900' }}">
-                                {{ $inbound ? '+' : '−' }}{{ number_format($movement->cantidad, 0, ',', '.') }}
-                                <span class="font-normal text-slate-500">{{ $unit }}</span>
-                            </p>
-                            @if(!$isProduct && $neto > 0)
-                                <p class="text-xs text-slate-500 tabular">{{ number_format($neto, 2, ',', '.') }} {{ $unitLabels[$movement->movable->unit_type ?? ''] ?? '' }}</p>
+                            @if($byWeight)
+                                {{-- Ingreso por peso: el dato contable es el neto exacto; los bultos son referencia --}}
+                                <p class="text-sm font-semibold tabular {{ $annulled ? 'text-slate-400 line-through' : 'text-slate-900' }}">
+                                    {{ $inbound ? '+' : '−' }}{{ $netLabel }}
+                                </p>
+                                <p class="text-xs text-slate-500 tabular" title="Registrado por peso total">
+                                    por peso · ≈ {{ number_format($movement->cantidad, 0, ',', '.') }} {{ $unit }}
+                                </p>
+                            @else
+                                <p class="text-sm font-semibold tabular {{ $annulled ? 'text-slate-400 line-through' : 'text-slate-900' }}">
+                                    {{ $inbound ? '+' : '−' }}{{ number_format($movement->cantidad, 0, ',', '.') }}
+                                    <span class="font-normal text-slate-500">{{ $unit }}</span>
+                                </p>
+                                @if(!$isProduct && $neto > 0)
+                                    <p class="text-xs text-slate-500 tabular">{{ $netLabel }}</p>
+                                @endif
                             @endif
                         </div>
 

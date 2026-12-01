@@ -78,4 +78,61 @@
         <p id="min_alert_unidades-hint" class="field-hint">El material se marca como crítico cuando las unidades físicas llegan a este valor.</p>
         <x-field-error name="min_alert_unidades" />
     </div>
+
+    {{-- Solo al crear: cantidad exacta que llega con el material (ej. "5 toneladas" sin saber los bultos).
+         Queda en el kardex como un ingreso por peso. --}}
+    @if($withInitialStock ?? false)
+        @php $hasInitialError = $errors->hasAny(['initial_net', 'initial_unit', 'initial_bags', 'initial_source']); @endphp
+        <div x-data="{ open: @js($hasInitialError || filled(old('initial_net'))), initialUnit: @js(old('initial_unit', 'base')) }"
+            x-effect="if (unit !== 'kg' && initialUnit === 't') initialUnit = 'base'"
+            class="rounded-lg border border-slate-200 bg-slate-50/60">
+            <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-controls="initial-stock"
+                class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">
+                <span>
+                    <span class="block text-sm font-semibold text-slate-900">¿Llega material ahora? <span class="field-optional">Opcional</span></span>
+                    <span class="block text-xs text-slate-600">Registra la cantidad exacta que viene, aunque no sepas cuántos bultos son.</span>
+                </span>
+                <x-icon name="chevron-down" class="size-4 shrink-0 text-slate-500 transition-transform" ::class="open && 'rotate-180'" />
+            </button>
+
+            <div id="initial-stock" x-cloak x-show="open" class="space-y-5 border-t border-slate-200 px-4 py-4">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                        <label for="initial_net" class="field-label">Cantidad que llega</label>
+                        <div class="flex gap-2">
+                            <input type="number" name="initial_net" id="initial_net" min="0.01" step="0.01" inputmode="decimal"
+                                value="{{ old('initial_net') }}" placeholder="5000" class="field-input font-data"
+                                aria-describedby="initial_net-hint @error('initial_net') initial_net-error @enderror"
+                                @error('initial_net') aria-invalid="true" @enderror>
+                            <select name="initial_unit" x-model="initialUnit" aria-label="Unidad de la cantidad que llega" class="field-input w-auto shrink-0">
+                                <option value="base" x-text="unit === 'l' ? 'L' : unit">kg</option>
+                                <option value="t" :disabled="unit !== 'kg'">t (toneladas)</option>
+                            </select>
+                        </div>
+                        <p id="initial_net-hint" class="field-hint">Peso o volumen total de la remisión o factura.</p>
+                        <x-field-error name="initial_net" />
+                        <x-field-error name="initial_unit" />
+                    </div>
+
+                    <div>
+                        <label for="initial_bags" class="field-label"><span x-text="@js($physicalUnit)[unit]">Bultos</span> que llegan <span class="field-optional">Opcional</span></label>
+                        <input type="number" name="initial_bags" id="initial_bags" min="1" step="1" inputmode="numeric"
+                            value="{{ old('initial_bags') }}" class="field-input font-data"
+                            aria-describedby="initial_bags-hint @error('initial_bags') initial_bags-error @enderror"
+                            @error('initial_bags') aria-invalid="true" @enderror>
+                        <p id="initial_bags-hint" class="field-hint">Si no lo sabes, se estima con el contenido por envase.</p>
+                        <x-field-error name="initial_bags" />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="initial_source" class="field-label">Proveedor / remisión</label>
+                    <input type="text" name="initial_source" id="initial_source" maxlength="255" value="{{ old('initial_source') }}"
+                        placeholder="Ej: Esenttia, remisión 4471" class="field-input"
+                        @error('initial_source') aria-invalid="true" aria-describedby="initial_source-error" @enderror>
+                    <x-field-error name="initial_source" />
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

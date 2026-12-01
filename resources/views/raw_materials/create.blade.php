@@ -7,7 +7,7 @@
 <div class="mx-auto max-w-2xl">
 
     <x-page-header title="Registrar nuevo material"
-        subtitle="Crea la ficha en el catálogo. El stock inicia en cero y se carga con «Registrar ingreso».">
+        subtitle="Crea la ficha en el catálogo. Si la carga llega ahora, regístrala abajo; si no, el stock inicia en cero.">
         <x-back-link :href="route('raw-materials.index')" />
     </x-page-header>
 
@@ -17,7 +17,7 @@
             <h3 class="panel-title">Ficha técnica del insumo</h3>
         </div>
         <div class="panel-body">
-            @include('raw_materials.partials.form-fields', ['typeMaterials' => $typeMaterials])
+            @include('raw_materials.partials.form-fields', ['typeMaterials' => $typeMaterials, 'withInitialStock' => true])
 
             <div class="form-actions">
                 <a href="{{ route('raw-materials.index') }}" class="btn btn-ghost">Cancelar</a>

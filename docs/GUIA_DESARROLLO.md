@@ -1,6 +1,6 @@
 # Guía de desarrollo
 
-SoftJAS está pensado para crecer por módulos. Para que todo siga siendo coherente, una funcionalidad nueva se construye **siempre en este orden**:
+POLYMERS JAS está pensado para crecer por módulos. Para que todo siga siendo coherente, una funcionalidad nueva se construye **siempre en este orden**:
 
 ```
 migración → modelo → servicio → FormRequest → controller → ruta → vista → prueba

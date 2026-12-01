@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## v2.2 — 2026-12-02
+
+- **Consumo y desecho por peso**: además del ingreso, el consumo de materia prima ("se cargaron 350 kg a la tolva") y el desecho ("se regaron 12 kg") se pueden registrar por peso o volumen exacto, en kg, toneladas, L o ml.
+  - Los bultos son opcionales. Si no se informan, se estiman con el contenido por envase y nunca se descuentan más de los que hay en bodega.
+  - Si se usa parte de un bulto, baja el peso pero no el conteo de bultos; el kardex lo muestra como "bulto abierto".
+  - Se valida contra el stock en la unidad del material ("Stock insuficiente… Disponible: 50 kg"), y el formulario avisa antes de enviar.
+  - La anulación devuelve exactamente lo que salió.
+  - El producto terminado y el descuento de lubricante por mantenimiento siguen siendo por unidades.
+- Una sola pieza para los tres formularios: el trait `HandlesWeightQuantity` (validación) y el parcial `raw_materials/partials/quantity-mode` (vista), ambos compartidos por el ingreso, el consumo y el desecho.
+- Pruebas: **209 en verde** (+19, `WeightExitTest`).
+
 ## v2.1 — 2026-12-02
 
 - **Nombre**: la aplicación pasa a llamarse **POLYMERS JAS**.

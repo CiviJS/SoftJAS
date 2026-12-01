@@ -16,9 +16,10 @@ use Exception;
  * Convención de unidades (materia prima):
  *  - unidades       = envases físicos (bultos, canecas, botes).
  *  - stock_total    = contenido neto en la MISMA unidad del material (kg, l o ml).
- *  - neto movido    = cantidad * volumen_unitario (sin conversiones), salvo en un ingreso
- *                    por peso (`net_quantity`): ahí el neto es el peso exacto declarado y los
- *                    bultos son los informados o, si no se conocen, el equivalente redondeado.
+ *  - neto movido    = cantidad * volumen_unitario (sin conversiones), salvo en un movimiento
+ *                    por peso (`net_quantity`: ingreso, consumo o desecho): ahí el neto es el peso
+ *                    exacto declarado y los bultos son los informados o, si no se conocen, el
+ *                    equivalente redondeado (en salidas, nunca más de los que hay en bodega).
  *  - Cada movimiento de materia prima guarda su neto en `neto`; la anulación revierte ese valor.
  * Producto terminado: stock_bultos.
  *
@@ -29,6 +30,9 @@ class InventoryMovementService
 {
     public const RAW_MATERIAL_TYPES = ['entrada_mp', 'salida_mp', 'salida_mantenimiento', 'desecho_mp'];
     public const PRODUCT_TYPES = ['entrada_pt', 'salida_pt'];
+
+    /** Movimientos de materia prima que se pueden declarar por peso total */
+    public const WEIGHT_TYPES = ['entrada_mp', 'salida_mp', 'desecho_mp'];
 
     /**
      * Historial filtrable del kardex.
@@ -116,8 +120,8 @@ class InventoryMovementService
             $quantity = (int) ($data['quantity'] ?? 0);
             $netQuantity = isset($data['net_quantity']) ? round((float) $data['net_quantity'], 2) : null;
 
-            if ($netQuantity !== null && $type !== 'entrada_mp') {
-                throw new Exception('Solo los ingresos de materia prima se pueden registrar por peso.');
+            if ($netQuantity !== null && !in_array($type, self::WEIGHT_TYPES, true)) {
+                throw new Exception('Este tipo de movimiento no se puede registrar por peso.');
             }
             if ($netQuantity !== null ? $netQuantity <= 0 : $quantity < 1) {
                 throw new Exception('La cantidad del movimiento debe ser mayor a cero.');
@@ -131,9 +135,20 @@ class InventoryMovementService
                 if ($netQuantity !== null) {
                     // Por peso: el neto es exacto; si no dijeron cuántos bultos, se estiman
                     $neto = $netQuantity;
+
+                    if ($type !== 'entrada_mp' && (float) $model->stock_total + 0.005 < $neto) {
+                        $unit = ['kg' => 'kg', 'l' => 'L', 'ml' => 'ml'][$model->unit_type] ?? $model->unit_type;
+                        $available = rtrim(rtrim(number_format((float) $model->stock_total, 2, ',', '.'), '0'), ',');
+                        throw new Exception("Stock insuficiente para {$model->name}. Disponible: {$available} {$unit}.");
+                    }
+
                     if ($quantity < 1) {
                         $volumen = (float) $model->volumen_unitario;
                         $quantity = $volumen > 0 ? (int) round($neto / $volumen) : 0;
+                        if ($type !== 'entrada_mp') {
+                            // Un bulto abierto sigue en bodega: nunca se estiman más bultos de los que hay
+                            $quantity = min($quantity, (int) $model->unidades);
+                        }
                     }
                 } else {
                     $neto = $quantity * (float) $model->volumen_unitario;

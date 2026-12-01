@@ -64,11 +64,10 @@ class InventoryMovementController extends Controller
 
     public function store(InventoryMovementRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-        $validated['responsible_user'] = $request->user()->name;
-
         try {
-            $this->movementService->registerMovement($validated);
+            $this->movementService->registerMovement($request->movementData() + [
+                'responsible_user' => $request->user()->name,
+            ]);
 
             return redirect()->route('inventory.movements.index')
                 ->with('success', 'El movimiento de inventario se procesó y el stock fue actualizado correctamente.');

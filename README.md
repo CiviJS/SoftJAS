@@ -6,8 +6,8 @@
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
-![Pruebas](https://img.shields.io/badge/pruebas-190_en_verde-16a34a)
-![Versión](https://img.shields.io/badge/versión-2.1-0e5a6b)
+![Pruebas](https://img.shields.io/badge/pruebas-209_en_verde-16a34a)
+![Versión](https://img.shields.io/badge/versión-2.2-0e5a6b)
 
 ---
 
@@ -34,7 +34,7 @@ POLYMERS JAS reemplaza las planillas sueltas de bodega y mantenimiento por un ú
 
 - **Todo cambio de stock queda registrado** en un kardex: qué, cuánto, cuándo, desde dónde o hacia dónde y **quién lo registró**. Nada se borra: un error se *anula*, el stock se revierte y el registro queda tachado con el nombre de quien lo anuló.
 - **El stock se calcula solo**: al registrar un ingreso, consumo, producción, despacho o desecho, las existencias se actualizan en la misma operación.
-- **La materia prima entra como llega**: por bultos, o por peso total (ej. "5 toneladas") cuando la remisión no dice cuántos bultos son. El kardex guarda los kilos exactos para contabilidad.
+- **La materia prima se mide como se maneja**: ingresos, consumos y desechos por bultos o por peso total (ej. "llegaron 5 toneladas", "se cargaron 350 kg a la tolva", "se regaron 12 kg"). El kardex guarda los kilos exactos para contabilidad.
 - **Las alertas avisan antes del problema**: materiales por debajo de su mínimo, máquinas con mantenimiento o cambio de aceite vencido o próximo a vencer.
 - **Un cambio de aceite descuenta el lubricante** del inventario automáticamente y queda en la hoja de vida del equipo.
 - **Cada persona ve solo lo que puede hacer**: superusuario, administrador y operario.
@@ -44,10 +44,10 @@ POLYMERS JAS reemplaza las planillas sueltas de bodega y mantenimiento por un ú
 | Módulo | Qué permite |
 |---|---|
 | **Dashboard** | Saludo personalizado, indicadores de materia prima (por unidad: kg, L, ml), producto terminado, disponibilidad de planta y movimientos de la semana. **Gráfica de entradas y salidas de los últimos 30 días** con detalle por día y vista de tabla. Alertas de reposición y de mantenimiento. |
-| **Materia prima** | Fichas técnicas (unidad, contenido por envase, mínimo de alerta) y bodega con barra de nivel de stock. **Ingreso** por bultos o **por peso total** (kg, toneladas, L, ml) con bultos opcionales, **carga inicial** al crear el material y **desecho** con motivo obligatorio (dañado, vencido, contaminado, fuera de especificación, derrame u otro). Filtros por estado y clasificación. |
+| **Materia prima** | Fichas técnicas (unidad, contenido por envase, mínimo de alerta) y bodega con barra de nivel de stock. **Ingreso**, **consumo** y **desecho** por bultos o **por peso total** (kg, toneladas, L, ml), con bultos opcionales y aviso si no alcanza el stock; **carga inicial** al crear el material; el desecho lleva motivo obligatorio (dañado, vencido, contaminado, fuera de especificación, derrame u otro). Filtros por estado y clasificación. |
 | **Clasificaciones** | Tipos de material (resinas, lubricantes, empaques…) con papelera y restauración. |
 | **Producto terminado** | Referencias con su stock en bultos y accesos directos para registrar producción y despacho. |
-| **Kardex** | Línea de tiempo por día con un ícono por tipo de movimiento (ingreso ↓, consumo ↑, producción, despacho, mantenimiento, desecho). Muestra quién registró y quién anuló cada movimiento. Los ingresos por peso muestran los kilos exactos. Pestañas con conteo, búsqueda (también por responsable), rango de fechas, kardex de un solo ítem y anulación. |
+| **Kardex** | Línea de tiempo por día con un ícono por tipo de movimiento (ingreso ↓, consumo ↑, producción, despacho, mantenimiento, desecho). Muestra quién registró y quién anuló cada movimiento. Los movimientos por peso muestran los kilos exactos (y "bulto abierto" cuando se usó parte de uno). Pestañas con conteo, búsqueda (también por responsable), rango de fechas, kardex de un solo ítem y anulación. |
 | **Maquinaria** | Equipos con **foto optimizada**, estado operativo, semáforos de mantenimiento y de cambio de aceite, y hoja de vida con el técnico de cada intervención. |
 | **Mantenimientos** | Bitácora agrupada por mes: preventivos, correctivos y calibraciones, con cambio de aceite opcional y el usuario que lo registró. |
 | **Usuarios y roles** | Crear, editar y desactivar cuentas (solo el superusuario), matriz de permisos por rol, último ingreso y **Mi cuenta** para cambiar la contraseña. |
@@ -160,7 +160,7 @@ php artisan test tests/Unit              # solo unitarias
 php artisan test --filter=weight         # por nombre de prueba
 ```
 
-**190 pruebas** (60 unitarias + 130 de integración) sobre SQLite en memoria; no tocan tu base local.
+**209 pruebas** (60 unitarias + 149 de integración) sobre SQLite en memoria; no tocan tu base local.
 
 | Qué se prueba | Dónde |
 |---|---|
@@ -173,6 +173,7 @@ php artisan test --filter=weight         # por nombre de prueba
 | Roles y permisos, gestión de usuarios, primer acceso, cuentas desactivadas | `tests/Feature/UsersAndRolesTest.php` |
 | Cada registro y anulación guarda quién lo hizo | `tests/Feature/TraceabilityTest.php` |
 | Ingreso por peso (toneladas, bultos estimados, anulación exacta) y carga inicial del material | `tests/Feature/WeightEntryTest.php` |
+| Consumo y desecho por peso (bulto abierto, stock insuficiente, bultos que no superan la bodega, anulación) | `tests/Feature/WeightExitTest.php` |
 
 ## Despliegue en Render
 
@@ -221,7 +222,7 @@ Ruta (auth · active · can:<permiso>) → FormRequest (valida) → Controller (
 - **Trazabilidad**: el trait `RecordsCreator` guarda `created_by` al crear; las anulaciones guardan `annulled_by`.
 - **Eventos**: `OilWasChanged` → `UpdateMachineLastMaintenance` descuenta el lubricante y actualiza la máquina dentro de la misma transacción.
 
-**Regla de stock**: `stock_total` se guarda en la unidad del material (kg, L o ml). Cada movimiento guarda su `neto`: `cantidad × contenido por envase`, o el peso exacto en un ingreso por peso. La anulación revierte ese mismo neto. Las salidas validan existencias y bloquean la fila para que dos usuarios no descuadren el inventario.
+**Regla de stock**: `stock_total` se guarda en la unidad del material (kg, L o ml). Cada movimiento guarda su `neto`: `cantidad × contenido por envase`, o el peso exacto en un movimiento por peso (ingreso, consumo o desecho). La anulación revierte ese mismo neto. Las salidas validan existencias y bloquean la fila para que dos usuarios no descuadren el inventario.
 
 Para agregar una funcionalidad siguiendo estos patrones, sigue la guía paso a paso en [docs/GUIA_DESARROLLO.md](docs/GUIA_DESARROLLO.md).
 
@@ -233,7 +234,7 @@ app/
 ├── Http/
 │   ├── Controllers/          Orquestan cada módulo (incluye Auth/Setup y Usuarios)
 │   ├── Middleware/           Idempotencia (doble clic), cabeceras de seguridad, cuentas activas
-│   └── Requests/             Un FormRequest por formulario
+│   └── Requests/             Un FormRequest por formulario (Concerns/: cantidad por bultos o por peso)
 ├── Models/                   Eloquent, roles y permisos, semáforos de mantenimiento
 │   └── Concerns/             RecordsCreator: quién creó cada registro
 ├── Observers/                Recalcula fechas al eliminar mantenimientos

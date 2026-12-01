@@ -108,7 +108,7 @@ class RawMaterialController extends Controller
             $this->movementService->registerMovement([
                 'type' => 'desecho_mp',
                 'id' => $validated['raw_material_id'],
-                'quantity' => $validated['quantity'],
+                ...$request->movementQuantities(),
                 'reason' => $validated['reason'],
                 'destination_or_source' => 'Desecho: ' . InventoryMovement::DISPOSAL_REASONS[$validated['reason']],
                 'responsible_user' => $request->user()->name,

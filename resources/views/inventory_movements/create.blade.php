@@ -14,9 +14,21 @@
     $requestedType = array_key_exists(request('tipo'), $types) ? request('tipo') : null;
     $oldType = old('type', $requestedType);
     $selectedId = old('id', request('producto', request('material')));
+    $catalog = $materials->mapWithKeys(fn ($m) => [$m->id => [
+        'unit' => $m->unit_type,
+        'volumen' => (float) $m->volumen_unitario,
+        'unidades' => $m->unidades,
+        'stock' => (float) $m->stock_total,
+    ]]);
 @endphp
 
-<div class="mx-auto max-w-2xl" x-data="{ type: @js($oldType ?? ''), labels: @js(collect($types)->map(fn ($t) => [$t[2], $t[3]])) }">
+<div class="mx-auto max-w-2xl" x-data="{
+        type: @js($oldType ?? ''),
+        labels: @js(collect($types)->map(fn ($t) => [$t[2], $t[3]])),
+        catalog: @js($catalog),
+        materialId: @js($oldType === 'salida_mp' ? (string) $selectedId : ''),
+        get material() { return this.type === 'salida_mp' ? (this.catalog[this.materialId] ?? null) : null },
+    }">
 
     <x-page-header title="Registrar movimiento"
         subtitle="Actualiza el stock de inmediato y queda en el kardex. Para ingresos o desechos de materia prima usa sus formularios propios.">
@@ -49,12 +61,12 @@
                 {{-- Solo uno de los dos selects está habilitado (los deshabilitados no se envían) --}}
                 <div x-show="type === 'salida_mp'">
                     <label for="raw_material_id" class="field-label">Materia prima <span class="field-required" aria-hidden="true">*</span></label>
-                    <select name="id" id="raw_material_id" class="field-input" :disabled="type !== 'salida_mp'" :required="type === 'salida_mp'"
+                    <select name="id" id="raw_material_id" class="field-input" x-model="materialId" :disabled="type !== 'salida_mp'" :required="type === 'salida_mp'"
                         @error('id') aria-invalid="true" aria-describedby="id-error" @enderror>
                         <option value="">Elige el material</option>
                         @foreach($materials as $m)
                             <option value="{{ $m->id }}" @selected($oldType === 'salida_mp' && $selectedId == $m->id)>
-                                {{ $m->name }} — {{ $m->unidades }} uds disponibles
+                                {{ $m->name }} — {{ $m->unidades }} uds · {{ rtrim(rtrim(number_format($m->stock_total, 2, ',', '.'), '0'), ',') }} {{ ['kg' => 'kg', 'l' => 'L', 'ml' => 'ml'][$m->unit_type] ?? '' }} disponibles
                             </option>
                         @endforeach
                     </select>
@@ -74,15 +86,29 @@
                 </div>
                 <x-field-error name="id" />
 
+                {{-- Consumo de materia prima: por bultos o por peso (ej. "se cargaron 350 kg a la tolva") --}}
+                <template x-if="type === 'salida_mp'">
+                    @include('raw_materials.partials.quantity-mode', [
+                        'direction' => 'out',
+                        'question' => '¿Cómo mides lo que sale?',
+                        'bagsLabel' => 'Cantidad que sale',
+                        'netLabel' => 'Cantidad total que sale',
+                        'netHint' => 'Ej: 350 kg pesados para la tolva de la extrusora.',
+                        'byWeightHelp' => 'Pesaste lo que sale o se usó parte de un bulto.',
+                        'totalLabel' => 'Total neto que sale',
+                    ])
+                </template>
+
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="quantity" class="field-label">
-                            Cantidad (<span x-text="type === 'salida_mp' ? 'unidades' : 'bultos'">unidades</span>) <span class="field-required" aria-hidden="true">*</span>
-                        </label>
-                        <input type="number" name="quantity" id="quantity" required min="1" step="1" inputmode="numeric"
-                            value="{{ old('quantity') }}" placeholder="0" class="field-input font-data"
+                    <div x-show="type !== 'salida_mp'">
+                        <label for="quantity_pt" class="field-label">Cantidad (bultos) <span class="field-required" aria-hidden="true">*</span></label>
+                        <input type="number" name="quantity" id="quantity_pt" min="1" step="1" inputmode="numeric"
+                            :required="type !== 'salida_mp'" :disabled="type === 'salida_mp'"
+                            value="{{ old('type') !== 'salida_mp' ? old('quantity') : '' }}" placeholder="0" class="field-input font-data"
                             @error('quantity') aria-invalid="true" aria-describedby="quantity-error" @enderror>
-                        <x-field-error name="quantity" />
+                        @if(old('type') !== 'salida_mp')
+                            <x-field-error name="quantity" />
+                        @endif
                     </div>
 
                     <div>

@@ -151,7 +151,7 @@
                                     {{ $inbound ? '+' : '−' }}{{ $netLabel }}
                                 </p>
                                 <p class="text-xs text-slate-500 tabular" title="Registrado por peso total">
-                                    por peso · ≈ {{ number_format($movement->cantidad, 0, ',', '.') }} {{ $unit }}
+                                    por peso{{ $movement->cantidad > 0 ? ' · ≈ ' . number_format($movement->cantidad, 0, ',', '.') . ' ' . $unit : ' · bulto abierto' }}
                                 </p>
                             @else
                                 <p class="text-sm font-semibold tabular {{ $annulled ? 'text-slate-400 line-through' : 'text-slate-900' }}">

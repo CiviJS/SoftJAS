@@ -127,7 +127,7 @@
             </div>
         @endauth
 
-        <p class="border-t border-white/8 px-4 py-2 text-center text-xs text-slate-500">POLYMERS JAS v2.1</p>
+        <p class="border-t border-white/8 px-4 py-2 text-center text-xs text-slate-500">POLYMERS JAS v2.2</p>
     </aside>
 
     {{-- ═══════════════════ CONTENIDO ═══════════════════ --}}

@@ -114,14 +114,21 @@ class WeightEntryTest extends TestCase
         $this->assertFalse($movement->isByWeight());
     }
 
-    public function test_only_raw_material_entries_accept_weight()
+    public function test_finished_product_and_maintenance_do_not_accept_weight()
     {
-        $this->expectExceptionMessage('Solo los ingresos de materia prima se pueden registrar por peso.');
+        $service = app(InventoryMovementService::class);
+        $product = \App\Models\Product::create(['name' => 'Funda', 'specification' => '32x65', 'stock_bultos' => 10]);
 
-        app(InventoryMovementService::class)->registerMovement([
-            'type' => 'salida_mp', 'id' => $this->resin(['unidades' => 10, 'stock_total' => 250])->id,
-            'net_quantity' => 50, 'destination_or_source' => 'Extrusora',
-        ]);
+        foreach ([['salida_pt', $product->id], ['salida_mantenimiento', $this->resin(['unidades' => 5, 'stock_total' => 125])->id]] as [$type, $id]) {
+            try {
+                $service->registerMovement(['type' => $type, 'id' => $id, 'net_quantity' => 5, 'destination_or_source' => 'X']);
+                $this->fail("{$type} no debería aceptar peso");
+            } catch (\Exception $e) {
+                $this->assertSame('Este tipo de movimiento no se puede registrar por peso.', $e->getMessage());
+            }
+        }
+
+        $this->assertSame(0, InventoryMovement::count());
     }
 
     public function test_new_material_can_be_created_with_its_initial_load()

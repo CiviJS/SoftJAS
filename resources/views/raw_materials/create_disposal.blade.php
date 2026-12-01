@@ -9,6 +9,7 @@
         'unit' => $m->unit_type,
         'volumen' => (float) $m->volumen_unitario,
         'unidades' => $m->unidades,
+        'stock' => (float) $m->stock_total,
     ]]);
     $reasonHints = [
         'danado' => 'Ej: 2 bultos rotos al descargar, la resina se regó y se contaminó con polvo.',
@@ -25,15 +26,9 @@
         catalog: @js($catalog),
         hints: @js($reasonHints),
         materialId: @js((string) old('raw_material_id', request('material', ''))),
-        quantity: @js(old('quantity', '')),
         reason: @js(old('reason', '')),
         get material() { return this.catalog[this.materialId] ?? null },
         get unitLabel() { return this.material ? ({ kg: 'kg', l: 'L', ml: 'ml' })[this.material.unit] : '' },
-        get tooMuch() { return this.material && parseInt(this.quantity, 10) > this.material.unidades },
-        get lost() {
-            const q = parseInt(this.quantity, 10);
-            return this.material && q > 0 ? (q * this.material.volumen).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : null;
-        },
     }">
 
     <x-page-header title="Desechar materia prima"
@@ -64,31 +59,29 @@
                     <option value="">Elige el material</option>
                     @foreach($materials as $material)
                         <option value="{{ $material->id }}" @selected(old('raw_material_id', request('material')) == $material->id)>
-                            {{ $material->name }} — {{ $material->unidades }} uds en bodega
+                            {{ $material->name }} — {{ $material->unidades }} uds · {{ rtrim(rtrim(number_format($material->stock_total, 2, ',', '.'), '0'), ',') }} {{ ['kg' => 'kg', 'l' => 'L', 'ml' => 'ml'][$material->unit_type] ?? '' }} en bodega
                         </option>
                     @endforeach
                 </select>
                 <x-field-error name="raw_material_id" />
             </div>
 
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                    <label for="quantity" class="field-label">Unidades a desechar <span class="field-required" aria-hidden="true">*</span></label>
-                    <input type="number" name="quantity" id="quantity" required min="1" step="1" inputmode="numeric"
-                        x-model="quantity" :max="material?.unidades" value="{{ old('quantity') }}" class="field-input font-data"
-                        @error('quantity') aria-invalid="true" aria-describedby="quantity-error" @enderror>
-                    <p x-cloak x-show="tooMuch" class="field-error">Solo hay <span x-text="material?.unidades"></span> unidades en bodega.</p>
-                    <p x-cloak x-show="lost && !tooMuch" class="field-hint">Se descuentan <span class="font-medium text-slate-700 tabular" x-text="lost + ' ' + unitLabel"></span>.</p>
-                    <x-field-error name="quantity" />
-                </div>
+            @include('raw_materials.partials.quantity-mode', [
+                'direction' => 'out',
+                'question' => '¿Cómo mides lo que se desecha?',
+                'bagsLabel' => 'Cantidad a desechar',
+                'netLabel' => 'Cantidad total a desechar',
+                'netHint' => 'Ej: se regaron 12 kg de un bulto abierto.',
+                'byWeightHelp' => 'Se perdió una parte de un bulto o lo pesaste.',
+                'totalLabel' => 'Se descuentan',
+            ])
 
-                <div>
-                    <label for="movement_date" class="field-label">Fecha <span class="field-required" aria-hidden="true">*</span></label>
-                    <input type="date" name="movement_date" id="movement_date" required max="{{ now()->toDateString() }}"
-                        value="{{ old('movement_date', now()->toDateString()) }}" class="field-input font-data"
-                        @error('movement_date') aria-invalid="true" aria-describedby="movement_date-error" @enderror>
-                    <x-field-error name="movement_date" />
-                </div>
+            <div class="sm:max-w-60">
+                <label for="movement_date" class="field-label">Fecha <span class="field-required" aria-hidden="true">*</span></label>
+                <input type="date" name="movement_date" id="movement_date" required max="{{ now()->toDateString() }}"
+                    value="{{ old('movement_date', now()->toDateString()) }}" class="field-input font-data"
+                    @error('movement_date') aria-invalid="true" aria-describedby="movement_date-error" @enderror>
+                <x-field-error name="movement_date" />
             </div>
 
             <fieldset>
